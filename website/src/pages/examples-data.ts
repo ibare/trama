@@ -136,24 +136,42 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
         label: '반지름 r',
         unitId: 'm',
         initialNumber: 2,
-        position: POS.topLeft,
+        position: { x: 140, y: 90 },
       });
       m = addConstantNode(m, {
         id: 'n_pi',
         label: 'π',
         value: 3.141592653589793,
         constantKey: 'pi',
-        position: POS.botLeft,
+        position: { x: 140, y: 270 },
       });
       m = addExpressionNode(m, {
         id: 'n_area',
         label: '면적',
         latex: '\\pi \\cdot r^{2}',
-        variables: ['pi', 'r'],
-        position: POS.right2,
+        // fizzex 분석 순서 [...required, ...constants] 와 동일하게 둔다 — `\pi` 는
+        // 자유변수가 아니라 상수로 파싱되며 바인딩 이름은 유니코드 'π' (ascii 'pi'
+        // 아님). 슬롯 0=r (자유변수), 슬롯 1=π (상수). register-default-kinds.ts 참고.
+        variables: ['r', 'π'],
+        position: { x: 440, y: 180 },
       });
-      m = addEdge(m, { id: 'e_r', from: 'n_r', to: 'n_area', shape: none() });
-      m = addEdge(m, { id: 'e_pi', from: 'n_pi', to: 'n_area', shape: none() });
+      m = addValueNode(m, {
+        id: 'n_result',
+        label: '면적',
+        unitId: 'm2',
+        initialNumber: 0,
+        position: { x: 740, y: 180 },
+      });
+      m = addEdge(m, { id: 'e_r', from: 'n_r', to: 'n_area', shape: none(), slotIndex: 0 });
+      m = addEdge(m, { id: 'e_pi', from: 'n_pi', to: 'n_area', shape: none(), slotIndex: 1 });
+      // 식 출력 → 결과 값 노드.
+      m = addEdge(m, {
+        id: 'e_area',
+        from: 'n_area',
+        to: 'n_result',
+        shape: none(),
+        sourceSlotIndex: 0,
+      });
       return setExecution(m, { steps: 1, stepUnit: null });
     },
   },
