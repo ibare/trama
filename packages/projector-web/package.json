@@ -13,6 +13,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest",
+    "test:ui": "vitest --ui",
     "test:run": "vitest run",
     "build": "tsc -p tsconfig.json"
   },
@@ -45,6 +46,7 @@
     "@types/react": "19.2.0",
     "@types/react-dom": "19.2.0",
     "fizzex": "^0.1.1",
+    "@vitest/ui": "2.1.4",
     "happy-dom": "^20.9.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
