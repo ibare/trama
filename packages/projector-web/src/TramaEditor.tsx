@@ -212,7 +212,8 @@ function TramaEditorInner({
       {!isReadOnly && <UnitInspectorLayer />}
       {!isReadOnly && <BooleanInspectorLayer />}
       {!isReadOnly && <ExecutionControl />}
-      {!isReadOnly && <MiniPlayer />}
+      <MiniPlayer />
+
       {!isFullscreen && height != null && onHeightChange != null && !isReadOnly && (
         <CanvasResizeHandle
           committedHeight={height}

@@ -1,119 +1,112 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { TramaEditor } from '@trama-chain/projector-web';
+import { modelToDocument, serializeTrama } from '@trama-chain/core';
+import { EXAMPLES, type ExampleSpec } from './examples-data.js';
 
-interface ExampleItem {
-  id: string;
-  title: string;
-  summary: string;
+const CANVAS_HEIGHT = 380;
+
+interface PreparedExample extends ExampleSpec {
+  json: string;
   fence: string;
 }
 
-const examples: ReadonlyArray<ExampleItem> = [
-  {
-    id: 'linear',
-    title: '비례 — 가장 단순한 모델',
-    summary:
-      '두 값 노드를 일반 엣지(lag=0)로 잇고 linear shape으로 비례 관계를 만든다. timestepN=1.',
-    fence: `\`\`\`trama
-{
-  "nodes": {
-    "n_in":  { "kind": "value", "label": "노력", "unit": "rating-10", "value": 5 },
-    "n_out": { "kind": "value", "label": "성과", "unit": "rating-10", "value": 0 }
-  },
-  "edges": {
-    "e1": { "from": "n_in", "to": "n_out", "shape": "linear", "lag": 0 }
-  },
-  "settings": { "timestepN": 1 }
+function prepare(spec: ExampleSpec): PreparedExample {
+  const model = spec.build();
+  const json = serializeTrama(modelToDocument(model));
+  const fence = `\`\`\`trama\n${json}\n\`\`\``;
+  return { ...spec, json, fence };
 }
-\`\`\``,
-  },
-  {
-    id: 'diminishing',
-    title: '체감 — 동일한 입력에 출력이 둔화',
-    summary:
-      'diminishing-returns shape으로 한계 효용을 모델링. 입력이 커질수록 출력 증가폭이 줄어든다.',
-    fence: `\`\`\`trama
-{
-  "nodes": {
-    "n_in":  { "kind": "value", "label": "투입 시간", "unit": "hours-24", "value": 4 },
-    "n_out": { "kind": "value", "label": "이해도",     "unit": "rating-10", "value": 0 }
-  },
-  "edges": {
-    "e1": { "from": "n_in", "to": "n_out", "shape": "diminishing-returns", "lag": 0 }
-  },
-  "settings": { "timestepN": 1 }
+
+function ExampleCard({ ex }: { ex: PreparedExample }): JSX.Element {
+  const [tab, setTab] = useState<'model' | 'dsl'>('model');
+  const [copied, setCopied] = useState(false);
+
+  const copy = (): void => {
+    void navigator.clipboard.writeText(ex.fence).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1200);
+    });
+  };
+
+  return (
+    <section className="trama-example-card">
+      <header className="trama-example-head">
+        <span className="trama-example-chip">{ex.category}</span>
+        <h2>{ex.title}</h2>
+        <p>{ex.summary}</p>
+      </header>
+
+      <div className="trama-example-tabs" role="tablist" aria-label={`${ex.title} 표시 모드`}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'model'}
+          className={tab === 'model' ? 'is-active' : undefined}
+          onClick={() => setTab('model')}
+        >
+          모델
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'dsl'}
+          className={tab === 'dsl' ? 'is-active' : undefined}
+          onClick={() => setTab('dsl')}
+        >
+          DSL
+        </button>
+        <span className="trama-example-tab-spacer" />
+        {tab === 'dsl' && (
+          <button type="button" className="trama-example-copy" onClick={copy}>
+            {copied ? '복사됨' : '복사'}
+          </button>
+        )}
+      </div>
+
+      {tab === 'model' ? (
+        <div className="trama-example-canvas">
+          <TramaEditor value={ex.json} readOnly height={CANVAS_HEIGHT} />
+        </div>
+      ) : (
+        <pre className="trama-example-fence" style={{ height: CANVAS_HEIGHT }}>
+          {ex.fence}
+        </pre>
+      )}
+    </section>
+  );
 }
-\`\`\``,
-  },
-  {
-    id: 'feedback',
-    title: 'Feedback — 시간 진화',
-    summary:
-      'Feedback 엣지(lag=1)로 자기 자신에게 되먹임. N>1로 두면 단계별로 값이 어떻게 진화하는지 시뮬레이션된다.',
-    fence: `\`\`\`trama
-{
-  "nodes": {
-    "x": { "kind": "value", "label": "x", "unit": "rating-10", "value": 1 }
-  },
-  "edges": {
-    "fb": { "from": "x", "to": "x", "shape": "linear", "lag": 1 }
-  },
-  "settings": { "timestepN": 8 }
-}
-\`\`\``,
-  },
-  {
-    id: 'expression',
-    title: '식 노드 + 상수 노드',
-    summary:
-      '식 노드(fizzex 기반)와 상수 노드를 ConstantNode 엣지로 연결. 식 안의 자유 변수가 그래프 위의 다른 노드와 묶인다.',
-    fence: `\`\`\`trama
-{
-  "nodes": {
-    "r":   { "kind": "value",    "label": "r",  "unit": "ratio-1", "value": 0.5 },
-    "pi":  { "kind": "constant", "label": "π",  "value": 3.141592 },
-    "area":{ "kind": "expression", "expr": "pi * r^2" }
-  },
-  "edges": {
-    "e1": { "from": "r",  "to": "area", "as": "r",  "lag": 0 },
-    "e2": { "from": "pi", "to": "area", "as": "pi", "lag": 0 }
-  },
-  "settings": { "timestepN": 1 }
-}
-\`\`\``,
-  },
-];
 
 export default function Examples(): JSX.Element {
+  const prepared = useMemo<ReadonlyArray<PreparedExample>>(
+    () => EXAMPLES.map(prepare),
+    [],
+  );
+
   return (
     <article className="trama-examples">
       <header className="trama-examples-header">
         <h1>예제</h1>
         <p>
-          몇 가지 대표 패턴. 각 펜스는 그대로 마크다운에 붙여 넣어 호스트(예: Tiptap × trama)에서
-          렌더링하거나, <Link to="/playground">플레이그라운드</Link>에서 직접 만들어볼 수 있다.
+          기본 모델부터 복잡한 결합까지 15가지 — 각 예제는 <strong>모델</strong> 탭에서 캔버스로
+          확인하고, <strong>DSL</strong> 탭에서 그대로 마크다운에 붙여 넣을 수 있다.
+          직접 만들고 싶다면 <Link to="/playground">플레이그라운드</Link>로.
+        </p>
+        <p className="trama-examples-note-inline">
+          ※ 모델 탭은 우상단 미니 플레이어로 재생 / 일시정지 / 리셋 / 속도 조절이 가능합니다. 편집은
+          비활성 — 직접 만들어 보려면 DSL 을 복사해 플레이그라운드나 Tiptap × trama 호스트에 붙여 넣으세요.
         </p>
       </header>
 
       <div className="trama-examples-list">
-        {examples.map((ex) => (
-          <section key={ex.id} className="trama-example-card">
-            <header>
-              <h2>{ex.title}</h2>
-            </header>
-            <p>{ex.summary}</p>
-            <pre className="trama-example-fence">{ex.fence}</pre>
-          </section>
+        {prepared.map((ex) => (
+          <ExampleCard key={ex.id} ex={ex} />
         ))}
       </div>
 
-      <aside className="trama-examples-note">
-        <strong>예제 갤러리는 계속 확장됩니다.</strong> 모델 직렬화는 결정성을 보장하므로, 더 많은
-        패턴이 정착되면 이 페이지가 인터랙티브 카드로 진화합니다.
-      </aside>
-
       <style>{`
         .trama-examples {
-          max-width: 960px;
+          max-width: 1080px;
           margin: 0 auto;
           padding: 4rem 1.5rem 6rem;
         }
@@ -124,47 +117,103 @@ export default function Examples(): JSX.Element {
         }
         .trama-examples-header p {
           color: var(--trama-fg-soft);
+          margin: 0 0 0.75rem;
+        }
+        .trama-examples-note-inline {
+          font-size: 0.875rem;
+          color: var(--trama-fg-soft);
           margin: 0 0 2.5rem;
         }
         .trama-examples-list {
           display: grid;
-          gap: 1.25rem;
+          gap: 1.5rem;
         }
         .trama-example-card {
           background: var(--trama-bg);
           border: 1px solid var(--trama-border);
           border-radius: var(--trama-radius);
-          padding: 1.5rem;
+          padding: 1.25rem 1.25rem 0;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+        .trama-example-head {
+          padding-bottom: 0.875rem;
+        }
+        .trama-example-chip {
+          display: inline-block;
+          padding: 0.125rem 0.5rem;
+          background: var(--trama-bg-soft);
+          color: var(--trama-fg-soft);
+          border-radius: 999px;
+          font-size: 0.6875rem;
+          letter-spacing: 0.02em;
+          margin-bottom: 0.5rem;
         }
         .trama-example-card h2 {
-          margin: 0 0 0.5rem;
+          margin: 0 0 0.375rem;
           font-size: 1.125rem;
+          letter-spacing: -0.01em;
         }
         .trama-example-card p {
+          margin: 0;
           color: var(--trama-fg-soft);
-          margin: 0 0 1rem;
           font-size: 0.9375rem;
+          line-height: 1.55;
+        }
+        .trama-example-tabs {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+          border-bottom: 1px solid var(--trama-border);
+          padding-bottom: 0;
+          margin: 0 -1.25rem;
+          padding-left: 1.25rem;
+          padding-right: 1.25rem;
+        }
+        .trama-example-tabs button {
+          padding: 0.5rem 0.875rem;
+          border: none;
+          background: transparent;
+          color: var(--trama-fg-soft);
+          font-size: 0.8125rem;
+          cursor: pointer;
+          border-bottom: 2px solid transparent;
+          margin-bottom: -1px;
+        }
+        .trama-example-tabs button:hover {
+          color: var(--trama-fg);
+        }
+        .trama-example-tabs button.is-active {
+          color: var(--trama-fg);
+          border-bottom-color: var(--trama-accent);
+        }
+        .trama-example-tab-spacer {
+          flex: 1;
+        }
+        .trama-example-copy {
+          padding: 0.25rem 0.625rem !important;
+          background: var(--trama-bg-soft) !important;
+          color: var(--trama-fg) !important;
+          border-radius: 4px !important;
+          font-size: 0.75rem !important;
+          border-bottom-color: transparent !important;
+          margin-bottom: 0.375rem !important;
+        }
+        .trama-example-canvas {
+          position: relative;
+          margin: 0 -1.25rem;
         }
         .trama-example-fence {
-          margin: 0;
+          margin: 0 -1.25rem;
           padding: 1rem 1.25rem;
           background: var(--trama-bg-strong);
           color: var(--trama-fg-inverse);
-          border-radius: var(--trama-radius);
           font-size: 0.75rem;
           line-height: 1.55;
-          overflow-x: auto;
+          overflow: auto;
+          white-space: pre;
         }
-        .trama-examples-note {
-          margin-top: 2.5rem;
-          padding: 1rem 1.25rem;
-          background: var(--trama-bg-soft);
-          border-left: 3px solid var(--trama-accent);
-          border-radius: 0 var(--trama-radius) var(--trama-radius) 0;
-          color: var(--trama-fg-soft);
-          font-size: 0.9375rem;
-        }
-        .trama-examples-note strong { color: var(--trama-fg); }
       `}</style>
     </article>
   );
