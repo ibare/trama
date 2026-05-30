@@ -25,6 +25,7 @@ import {
   cableMidpoint,
   cablePointAt,
   cableToPoints,
+  cableTrimmedEnd,
   createCable,
   setCableEndpoints,
   stepCable,
@@ -66,6 +67,13 @@ interface Props {
 }
 
 const ARROW_SIZE = 7;
+
+/**
+ * 입력 화살표가 소켓 링(반경 6px) + 노드 본체 뒤에 가려지지 않도록, 케이블 입력
+ * 끝점을 접근 방향으로 이만큼 당겨 소켓 앞 빈 공간에서 화살표가 보이게 한다.
+ * 소켓 링(6) + 화살표 길이(7) + 여유. 짧은 케이블에선 길이 비율로 clamp.
+ */
+const ARROW_TIP_INSET = 10;
 
 function computeArrowPoints(tip: Point, tangent: Point): string {
   const back = { x: tip.x - tangent.x * ARROW_SIZE, y: tip.y - tangent.y * ARROW_SIZE };
@@ -225,14 +233,19 @@ function EdgeViewImpl({
       const backward = live.end.x < live.start.x;
       cable.config.slack = backward ? BACKWARD_CABLE_SLACK : DEFAULT_CABLE_CONFIG.slack;
       cable.config.gravity = backward ? BACKWARD_CABLE_GRAVITY : DEFAULT_CABLE_CONFIG.gravity;
+      // 물리는 실제 소켓에 그대로 핀(안정). 입력 화살표가 소켓 뒤에 가려지지 않도록
+      // *렌더링만* arc-length 기준으로 끝을 inset 한다 — tip/tangent 가 안정된
+      // 케이블에서 순수 파생되므로 끝점-tangent 되먹임 진동이 없다. 짧은 케이블은
+      // 직선거리 비율로 clamp 해 과단축 방지.
       setCableEndpoints(cable, live.start, live.end);
       stepCable(cable);
 
-      const pointsStr = cableToPoints(cable);
+      const dist = Math.hypot(live.end.x - live.start.x, live.end.y - live.start.y);
+      const inset = Math.min(ARROW_TIP_INSET, dist * 0.25);
+      const { tip, tangent, points: pointsStr } = cableTrimmedEnd(cable, inset);
       pathRef.current?.setAttribute('points', pointsStr);
       hitPathRef.current?.setAttribute('points', pointsStr);
 
-      const { tip, tangent } = cableEndTangent(cable);
       arrowRef.current?.setAttribute('points', computeArrowPoints(tip, tangent));
       detachHitRef.current?.setAttribute('cx', String(tip.x));
       detachHitRef.current?.setAttribute('cy', String(tip.y));

@@ -159,6 +159,65 @@ export function cableMidpoint(cable: Cable): { x: number; y: number } {
   return { x: p.x, y: p.y };
 }
 
+/**
+ * 끝점에서 arc-length 기준 `inset` px 만큼 물러난 지점에서 케이블을 잘라낸 결과.
+ *
+ * 입력 화살표가 소켓(노드 위 레이어) 뒤에 가려지는 걸 피하려고, 물리는 실제 소켓에
+ * 그대로 핀해 둔 채(안정) *렌더링만* 끝을 당긴다. tip·tangent 가 안정된 케이블에서
+ * 순수 파생되므로 — 끝점을 tangent 로 되먹이던 자기진동(주기-2 한계 진동)이 없다.
+ *
+ * - `tip`: 잘린 끝점(화살표가 놓일 자리). 소켓에서 inset 만큼 케이블을 따라 물러난 점.
+ * - `tangent`: tip → 소켓 방향 단위벡터(진입 방향).
+ * - `points`: tip 에서 끝나는 polyline 좌표 문자열.
+ */
+export function cableTrimmedEnd(
+  cable: Cable,
+  inset: number,
+): { tip: { x: number; y: number }; tangent: { x: number; y: number }; points: string } {
+  const pts = cable.points;
+  const n = pts.length;
+  const end = pts[n - 1]!;
+  if (inset <= 0 || n < 2) {
+    return {
+      tip: { x: end.x, y: end.y },
+      tangent: cableEndTangent(cable).tangent,
+      points: cableToPoints(cable),
+    };
+  }
+  // 끝에서부터 segment 를 거꾸로 소비하며 inset arc-length 지점을 찾는다.
+  let remaining = inset;
+  let cut = n - 1; // tip 이 놓이는 segment 의 소켓쪽 인덱스 (pts[cut] ↔ pts[cut-1])
+  let tipX = end.x;
+  let tipY = end.y;
+  for (let i = n - 1; i > 0; i--) {
+    const a = pts[i]!;
+    const b = pts[i - 1]!;
+    const segLen = Math.hypot(a.x - b.x, a.y - b.y);
+    if (segLen >= remaining) {
+      const f = segLen === 0 ? 0 : remaining / segLen;
+      tipX = a.x + (b.x - a.x) * f;
+      tipY = a.y + (b.y - a.y) * f;
+      cut = i;
+      break;
+    }
+    remaining -= segLen;
+    cut = i - 1;
+  }
+  let tx = end.x - tipX;
+  let ty = end.y - tipY;
+  const tl = Math.hypot(tx, ty) || 1;
+  tx /= tl;
+  ty /= tl;
+  // tip 보다 start 쪽 점들(pts[0..cut-1]) + tip 으로 polyline 구성.
+  let s = '';
+  for (let i = 0; i < cut; i++) {
+    const p = pts[i]!;
+    s += `${p.x.toFixed(2)},${p.y.toFixed(2)} `;
+  }
+  s += `${tipX.toFixed(2)},${tipY.toFixed(2)}`;
+  return { tip: { x: tipX, y: tipY }, tangent: { x: tx, y: ty }, points: s };
+}
+
 /** fraction ∈ [0,1] 위치의 케이블 점. 마커처럼 비대칭 위치에 부착할 때 사용. */
 export function cablePointAt(cable: Cable, fraction: number): { x: number; y: number } {
   const n = cable.points.length;
