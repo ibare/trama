@@ -1,5 +1,4 @@
 import {
-  addAverageNode,
   addConditionNode,
   addConstantNode,
   addEdge,
@@ -176,21 +175,23 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 03. 수학·통계 — 평균
+  // 03. 수학·통계 — 평균 (식 노드)
   {
     id: 'exam-average',
     category: '수학·통계',
-    title: '시험 평균 — average 노드',
+    title: '시험 평균 — 식 노드',
     summary:
-      '세 과목 점수를 average 노드에 모은다. 동일한 가중치로 합쳐 평균을 시각화하는 가장 단순한 통계 패턴.',
+      '세 과목 점수를 식 노드 “(a + b + c) / 3” 으로 평균낸다. 스칼라 입력 여럿을 한 식에 묶는 가장 단순한 패턴.',
     build: () => {
       let m = createEmptyModel(0);
+      // 입력 노드는 박스 아래 슬라이더가 붙으므로 세로 간격을 넉넉히(160px) 둬
+      // 슬라이더가 아래 노드 라벨과 겹쳐 조작이 막히지 않게 한다. 중앙은 y=200.
       m = addValueNode(m, {
         id: 'n_kor',
         label: '국어',
         unitId: 'rating-100',
         initialNumber: 82,
-        position: { x: 140, y: 100 },
+        position: { x: 140, y: 40 },
       });
       m = addValueNode(m, {
         id: 'n_eng',
@@ -204,16 +205,34 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
         label: '수학',
         unitId: 'rating-100',
         initialNumber: 91,
-        position: { x: 140, y: 300 },
+        position: { x: 140, y: 360 },
       });
-      m = addAverageNode(m, {
+      m = addExpressionNode(m, {
         id: 'n_avg',
         label: '평균',
-        position: { x: 560, y: 200 },
+        // 자유변수 a,b,c — 슬롯 0=a(국어), 1=b(영어), 2=c(수학). e 는 오일러 상수로
+        // 파싱되므로 변수명에서 회피한다.
+        latex: '\\frac{a + b + c}{3}',
+        variables: ['a', 'b', 'c'],
+        position: { x: 460, y: 200 },
       });
-      m = addEdge(m, { id: 'e1', from: 'n_kor', to: 'n_avg', shape: none() });
-      m = addEdge(m, { id: 'e2', from: 'n_eng', to: 'n_avg', shape: none() });
-      m = addEdge(m, { id: 'e3', from: 'n_math', to: 'n_avg', shape: none() });
+      m = addValueNode(m, {
+        id: 'n_result',
+        label: '평균',
+        unitId: 'rating-100',
+        initialNumber: 0,
+        position: { x: 740, y: 200 },
+      });
+      m = addEdge(m, { id: 'e1', from: 'n_kor', to: 'n_avg', shape: none(), slotIndex: 0 });
+      m = addEdge(m, { id: 'e2', from: 'n_eng', to: 'n_avg', shape: none(), slotIndex: 1 });
+      m = addEdge(m, { id: 'e3', from: 'n_math', to: 'n_avg', shape: none(), slotIndex: 2 });
+      m = addEdge(m, {
+        id: 'e_avg',
+        from: 'n_avg',
+        to: 'n_result',
+        shape: none(),
+        sourceSlotIndex: 0,
+      });
       return setExecution(m, { steps: 1, stepUnit: null });
     },
   },
