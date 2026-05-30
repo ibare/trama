@@ -9,7 +9,6 @@ const Playground = lazy(() => import('./pages/Playground.js'));
 const Examples = lazy(() => import('./pages/Examples.js'));
 const Integration = lazy(() => import('./pages/Integration.js'));
 const ApiReference = lazy(() => import('./pages/ApiReference.js'));
-const Changelog = lazy(() => import('./pages/Changelog.js'));
 const NotFound = lazy(() => import('./pages/NotFound.js'));
 
 function ScrollToTop(): null {
@@ -42,7 +41,6 @@ export default function App(): JSX.Element {
             <Route path="integration/:section" element={<Integration />} />
             <Route path="api" element={<ApiReference />} />
             <Route path="api/:pkg" element={<ApiReference />} />
-            <Route path="changelog" element={<Changelog />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

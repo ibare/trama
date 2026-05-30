@@ -6,7 +6,6 @@ const items: ReadonlyArray<{ to: string; label: string }> = [
   { to: '/examples', label: '예제' },
   { to: '/integration', label: '통합' },
   { to: '/api', label: 'API' },
-  { to: '/changelog', label: '변경 이력' },
 ];
 
 export default function Nav(): JSX.Element {
