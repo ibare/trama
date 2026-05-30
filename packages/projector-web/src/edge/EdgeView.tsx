@@ -28,11 +28,20 @@ import {
   createCable,
   setCableEndpoints,
   stepCable,
+  DEFAULT_CABLE_CONFIG,
   type Cable,
 } from './cable-physics.js';
 
 /** 케이블 위 shape 마커 위치 비율 — consumer 쪽으로 살짝 치우쳐 metaphor를 살림. */
 const SHAPE_MARKER_FRACTION = 0.65;
+
+/**
+ * 역방향 엣지(타깃이 소스보다 왼쪽) 케이블 물성 — 직선보다 길게(slack) + 무겁게
+ * (gravity) 늘어뜨려 노드 본체 아래로 활처럼 빠지게 한다. 정방향 케이블은
+ * DEFAULT_CABLE_CONFIG 그대로 팽팽하게 유지. self-loop(from===to)는 이 범위 밖.
+ */
+const BACKWARD_CABLE_SLACK = 1.45;
+const BACKWARD_CABLE_GRAVITY = 1.25;
 
 /**
  * 엣지가 identity 변환(`linear`, slope=1, offset=0)이 아니라 실제로 입력값을
@@ -149,7 +158,10 @@ function EdgeViewImpl({
   // 이후엔 liveEndpointsRef를 통해 매 프레임 갱신된다.
   const cableRef = useRef<Cable | null>(null);
   if (cableRef.current === null) {
-    cableRef.current = createCable(baseStart, baseEnd);
+    // config 는 per-cable 사본 — 매 프레임 tick 이 slack/gravity 를 역방향 여부에
+    // 따라 변이하므로, 전역 DEFAULT_CABLE_CONFIG 를 공유 참조로 두면 한 엣지의
+    // 변이가 모든 케이블로 번진다.
+    cableRef.current = createCable(baseStart, baseEnd, { ...DEFAULT_CABLE_CONFIG });
   }
 
   // 매 프레임 ticker가 읽는 endpoint 목표. React 재렌더(노드 이동 commit) 시 baseStart/End가
@@ -206,6 +218,13 @@ function EdgeViewImpl({
     if (!cable) return;
     const tick = (): void => {
       const live = liveEndpointsRef.current;
+      // B: 역방향 엣지(타깃이 소스 왼쪽)면 더 깊게 처지도록 slack/gravity 상향.
+      // config 값은 stepCable 이 매 프레임 다시 읽으므로, 드래그로 방향이 바뀌어도
+      // 즉시 반영된다. self-loop(from===to) 도 왼쪽 입력핀이 오른쪽 출력핀보다
+      // 왼쪽이라 항상 backward — 동일하게 노드 아래로 처져 노드 뒤 깔림을 면한다.
+      const backward = live.end.x < live.start.x;
+      cable.config.slack = backward ? BACKWARD_CABLE_SLACK : DEFAULT_CABLE_CONFIG.slack;
+      cable.config.gravity = backward ? BACKWARD_CABLE_GRAVITY : DEFAULT_CABLE_CONFIG.gravity;
       setCableEndpoints(cable, live.start, live.end);
       stepCable(cable);
 
