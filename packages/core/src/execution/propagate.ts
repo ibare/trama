@@ -201,9 +201,11 @@ export function propagateOneStep(
 
 /**
  * lag=1 엣지를 따라 source의 *현재* 값을 target에 합성. combiner 는 target 의
- * *기존 값* 을 첫 입력, source 기여들을 뒤이어 받아 결합한 결과로 target 의
- * 다음 timestep 시작값을 *덮어쓴다* (`combine([baseValue, ...contribs])`).
- * 단일 target 에 여러 feedback 이 모이면 모두 같은 combiner 의 입력에 누적된다.
+ * 기존 값을 섞지 *않고* source 기여들만 받아 결합한 결과로 target 의 다음
+ * timestep 시작값을 *덮어쓴다* (`combine(contribs)`). 기여가 1개면 그 값(1개짜리
+ * 합), 단일 target 에 여러 feedback 이 모이면 같은 combiner 로 합쳐진다. 기존값을
+ * 누적하지 않으므로 값 노드는 매 timestep 입력으로 갱신된다 — 누적(적분)이
+ * 필요하면 stock 노드를 쓴다.
  * 디스크립터의 `canBeFeedbackTarget`이 false인 종류는 target이 될 수 없다.
  * 디스크립터의 `outputsRaw`가 true인 source가 한 컨트리뷰션이라도 섞이면
  * 타깃 단위 클램프를 건너뛴다 (raw 의미 보존).
@@ -269,14 +271,9 @@ export function applyFeedbackEdges(
     if (!isNumericValue(target.initialValue)) continue;
     const combiner = options.combinerRegistry.getOfKind(target.combiner, 'numeric');
     if (!combiner) throw new MissingCombinerError(target.combiner);
-    const baseExec = next[tid];
-    const baseVal =
-      baseExec && !isSequence(baseExec)
-        ? unwrap(resolveScalar(baseExec, state.simulationTimeMs ?? 0))
-        : undefined;
-    const baseNumber =
-      baseVal && baseVal.kind === 'numeric' ? baseVal.n : target.initialValue.n;
-    const combined = combiner.combine([baseNumber, ...contribs]);
+    // 기존값(base)을 섞지 않는다 — 피드백은 들어온 기여만 combiner 로 합친다.
+    // 기여 1개면 그 값(1개짜리 합), 2개+면 합산. 누적이 필요하면 stock 노드.
+    const combined = combiner.combine(contribs);
     const finalNumber = rawSourceTargets.has(tid)
       ? combined
       : clampToUnit(combined, getNodeOutputUnit(target, catalog, nodeKindRegistry));
@@ -291,14 +288,8 @@ export function applyFeedbackEdges(
     if (target.initialValue.kind !== 'boolean') continue;
     const combiner = options.combinerRegistry.getOfKind(target.combiner, 'boolean');
     if (!combiner) throw new MissingCombinerError(target.combiner);
-    const baseExec = next[tid];
-    const baseVal =
-      baseExec && !isSequence(baseExec)
-        ? unwrap(resolveScalar(baseExec, state.simulationTimeMs ?? 0))
-        : undefined;
-    const baseBool =
-      baseVal && baseVal.kind === 'boolean' ? baseVal.b : target.initialValue.b;
-    next[tid] = booleanValue(combiner.combine([baseBool, ...contribs]));
+    // numeric 과 동일 — 기존값 미포함, 들어온 기여만 결합.
+    next[tid] = booleanValue(combiner.combine(contribs));
     validOutputs.add(outputKey(tid, 0));
     pendingOutputs.delete(outputKey(tid, 0));
   }

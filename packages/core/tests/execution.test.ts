@@ -129,47 +129,6 @@ describe('propagateOneStep', () => {
 });
 
 describe('executeModel (N-step)', () => {
-  it('deterministic compound growth via feedback', () => {
-    let m = createEmptyModel();
-    m = addValueNode(m, {
-      id: 'balance',
-      label: '잔액',
-      ...numberUnit(0, 10000),
-      initialNumber: 1000,
-      combiner: 'sum',
-    });
-    m = addValueNode(m, {
-      id: 'interest',
-      label: '이자',
-      ...numberUnit(0, 1000),
-      initialNumber: 0,
-    });
-    // interest = 0.1 * balance (slope 0.1)
-    m = addEdge(m, {
-      from: 'balance',
-      to: 'interest',
-      shape: { kind: 'linear', params: { slope: 0.1, offset: 0 } },
-    });
-    // feedback: interest 누적 to balance
-    m = addEdge(m, {
-      from: 'interest',
-      to: 'balance',
-      shape: { kind: 'linear', params: { slope: 1, offset: 0 } },
-      lag: 1,
-    });
-    m = setExecution(m, { steps: 3 });
-
-    const traj = executeModel(m, {
-      shapeRegistry: shapes,
-      combinerRegistry: combiners,
-    });
-    // traj[0] = initial, traj[1] propagation 후, ...
-    expect(traj.length).toBeGreaterThanOrEqual(4);
-    // 잔액이 시간이 갈수록 증가 (10% 복리)
-    const finalBalance = getNumericValue(traj[traj.length - 1]!, 'balance');
-    expect(finalBalance).toBeGreaterThan(1000);
-  });
-
   it('stochastic is reproducible with seeded rng', () => {
     let m = stochasticSlotModel();
     m = setExecution(m, { steps: 50 });
@@ -184,17 +143,20 @@ describe('executeModel (N-step)', () => {
       combinerRegistry: combiners,
       rng: mulberry32(42),
     });
-    const f1 = getNumericValue(r1[r1.length - 1]!, 'balance');
-    const f2 = getNumericValue(r2[r2.length - 1]!, 'balance');
-    expect(f1).toBe(f2);
+    // stochastic 출력(outcome)의 *전체 시퀀스* 로 재현성을 검증한다 — 같은 seed 면
+    // 동일 시퀀스, 다른 seed 면 달라야 한다. (마지막 단일값은 lose 시 결정값이라
+    // 두 seed 가 우연히 같을 수 있어 권위가 아니다. balance 는 feedback 전용이라
+    // 누적 제거 후 재현성 검증 대상이 아니다.)
+    const outcomeSeq = (traj: typeof r1) =>
+      traj.map((s) => getNumericValue(s, 'outcome'));
+    expect(outcomeSeq(r1)).toEqual(outcomeSeq(r2));
 
     const r3 = executeModel(m, {
       shapeRegistry: shapes,
       combinerRegistry: combiners,
       rng: mulberry32(43),
     });
-    const f3 = getNumericValue(r3[r3.length - 1]!, 'balance');
-    expect(f3).not.toBe(f1);
+    expect(outcomeSeq(r3)).not.toEqual(outcomeSeq(r1));
   });
 });
 
