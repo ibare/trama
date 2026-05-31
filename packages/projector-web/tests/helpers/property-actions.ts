@@ -39,15 +39,9 @@ export type Action =
  */
 export function applyAction(env: TestModelStore, action: Action): void {
   const store = env.modelStore.getState();
-  // id 고유성은 호출자 계약(UI 는 makeNodeId/makeEdgeId 로 보장). fast-check 의
-  // id arbitrary 는 같은 값을 두 번 뽑을 수 있으므로, 이미 존재하는 id 의 add 는
-  // 무시한다 — 계약을 어긴 무효 입력이라 시퀀스에서 no-op 처리(중복 id 가 nodeOrder/
-  // edgeOrder 에 들어가 구조 invariant 를 깨는 것을 막는다).
-  if (action.kind === 'addEdge') {
-    if (store.model.edges[action.id]) return;
-  } else if (action.kind.startsWith('add') && 'id' in action && store.model.nodes[action.id]) {
-    return;
-  }
+  // 중복 id 의 add 는 core operations(addValueNode 등·addEdge)가 no-op 으로 거부하므로
+  // 헬퍼에서 따로 막지 않는다 — fast-check 가 같은 id 를 두 번 뽑아도 nodeOrder/
+  // edgeOrder 무결성이 유지된다.
   switch (action.kind) {
     case 'addValueNumeric':
       store.addNode({

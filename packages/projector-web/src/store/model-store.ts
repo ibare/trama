@@ -458,6 +458,8 @@ export function createModelStore({
           candidate = addEdgeOp(before, { ...input, lag: 1 });
         }
       }
+      // addEdgeOp 가 no-op(중복 id 등)이면 모델 불변 — 추가 실패로 null 반환.
+      if (candidate === before) return null;
       const after = candidate;
       const newId = after.edgeOrder[after.edgeOrder.length - 1]!;
       commitModelMutation({ after, before, reconcileLoop: true });

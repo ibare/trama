@@ -59,6 +59,8 @@ export interface AddValueNodeInput {
 
 export function addValueNode(model: Model, input: AddValueNodeInput, now?: number): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const initial: Value =
     input.initialValue ?? numericValue(input.initialNumber ?? 0, input.unitId);
   const node: ValueNode = {
@@ -99,6 +101,8 @@ export function addConstantNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const value: Value =
     typeof input.value === 'number' ? numericValue(input.value, 'free') : input.value;
   const node: ConstantNode = {
@@ -138,6 +142,8 @@ export function addExpressionNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: ExpressionNode = {
     kind: 'expression',
     id,
@@ -176,6 +182,8 @@ export function addConditionNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: ConditionNode = {
     kind: 'condition',
     id,
@@ -211,6 +219,8 @@ export function addLogicGateNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: LogicGateNode = {
     kind: 'logic-gate',
     id,
@@ -247,6 +257,8 @@ export function addObserveNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: ObserveNode = {
     kind: 'observe',
     id,
@@ -284,6 +296,8 @@ export function addGeneratorNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: GeneratorNode = {
     kind: 'generator',
     id,
@@ -317,6 +331,8 @@ export function addAverageNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: AverageNode = {
     kind: 'average',
     id,
@@ -353,6 +369,8 @@ export function addStockNode(
   now?: number,
 ): Model {
   const id = input.id ?? makeNodeId();
+  // 중복 id 는 nodeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.nodes[id]) return model;
   const node: StockNode = {
     kind: 'stock',
     id,
@@ -434,6 +452,8 @@ export interface AddEdgeInput {
 
 export function addEdge(model: Model, input: AddEdgeInput, now?: number): Model {
   const id = input.id ?? makeEdgeId();
+  // 중복 id 는 edgeOrder 에 중복 키를 만들어 무결성을 깬다 — no-op 으로 거부.
+  if (model.edges[id]) return model;
   const edge: Edge = {
     id,
     from: input.from,
