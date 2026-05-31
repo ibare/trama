@@ -32,7 +32,6 @@ interface Handlers {
  * 곳에서 보장할 수 있다:
  *  - pointerdown stopPropagation(NodeFrame outer `<g>` 드래그 차단)
  *  - pointer capture(SVG element 위에서 sibling으로 떠나도 move/up 유지)
- *  - alt-key → lag 1 토글
  *  - completeEdgeDraft 호출(드롭 좌표 전달)
  *
  * 노드별로 자유 구현하면 위 보장이 빠지거나 누수되기 쉬워 통합 추상으로 강제.
@@ -50,13 +49,13 @@ export function useEdgeDraftSource(nodeId: NodeId, opts: Options): Handlers {
       if (!timeSettingsStore.getState().paused) return;
       e.stopPropagation();
       e.currentTarget.setPointerCapture(e.pointerId);
-      const lag: 0 | 1 = e.altKey ? 1 : 0;
+      // lag 은 사용자가 지정하지 않는다 — back-edge(순환)면 addEdge 가 t+1 로 자동 전환.
       const startPoint = getStartPoint();
       startEdgeDraft({
         fromNodeId: nodeId,
         startPoint,
         pointer: startPoint,
-        lag,
+        lag: 0,
         sourceSlotIndex,
       });
     },

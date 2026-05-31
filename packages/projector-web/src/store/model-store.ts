@@ -466,12 +466,15 @@ export function createModelStore({
           .filter((e) => e && e.to === input.to);
         if (occupied.length >= 1) return null;
       }
-      const candidate = addEdgeOp(before, input);
+      let candidate = addEdgeOp(before, input);
       if ((input.lag ?? 0) === 0) {
         try {
           buildTopology(candidate);
         } catch {
-          return null;
+          // back-edge(순환을 닫는 엣지, self-loop 포함): lag=0 은 즉시순환이라 불가.
+          // 거부하는 대신 t+1 피드백(lag=1)으로 자동 전환한다 — lag=1 사이클은
+          // 시간 차원이라 buildTopology 가 허용하므로 재검사 불필요.
+          candidate = addEdgeOp(before, { ...input, lag: 1 });
         }
       }
       const after = candidate;

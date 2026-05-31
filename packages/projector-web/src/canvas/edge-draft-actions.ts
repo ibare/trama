@@ -49,8 +49,9 @@ export function completeEdgeDraft(
     return;
   }
 
-  // 새 엣지
-  if (snap && snap.toNodeId !== fromNodeId) {
+  // 새 엣지 — 자기참조·순환(back-edge)도 허용한다. lag=0 으로 시도하되, addEdge 가
+  // 즉시순환을 감지하면 t+1 피드백(lag=1)으로 자동 전환한다(model-store.addEdge).
+  if (snap) {
     const targetNode = model.nodes[snap.toNodeId];
     const created = modelStore.addEdge({
       from: fromNodeId,
@@ -62,7 +63,8 @@ export function completeEdgeDraft(
     });
     // ValueNode→ValueNode 사이엔 함수가 필요하다는 신호로 function picker 자동 오픈.
     // (값에서 값으로 가는 직접 엣지는 보통 함수 노드 삽입을 거친다는 v1 메타포.)
-    if (created && opts?.dropScreen) {
+    // 단 피드백(lag=1)으로 자동 전환된 엣지는 실행 시 shape 가 무시되므로 picker 는 띄우지 않는다.
+    if (created && opts?.dropScreen && created.lag === 0) {
       const fromNode = model.nodes[fromNodeId];
       const fromIsValue = fromNode && isValueNode(fromNode);
       const targetIsBranching = targetNode && targetNode.kind === 'condition';

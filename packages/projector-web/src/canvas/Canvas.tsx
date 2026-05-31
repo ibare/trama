@@ -254,7 +254,6 @@ export function Canvas({ initialFit = 'none' }: CanvasProps = {}): JSX.Element {
       }
       if (!edgeDraft) return;
       const pos = toCanvasCoords(e.clientX, e.clientY);
-      const lag: 0 | 1 = e.altKey ? 1 : 0;
       // 스냅: 가장 가까운 입력 소켓을 찾고 screen 거리가 임계치 이내면 스냅.
       const model = modelStore.getState().model;
       const positions: Record<string, { x: number; y: number } | undefined> = {};
@@ -281,8 +280,10 @@ export function Canvas({ initialFit = 'none' }: CanvasProps = {}): JSX.Element {
         }
       }
       const nearest = socketRegistry.findNearest(pos, positions, (entry) => {
-        // 자기 자신으로 돌아가는 엣지는 막는다.
-        if (entry.nodeId === fromId) return false;
+        // 자기참조(self-loop)는 새 엣지일 땐 허용한다 — addEdge 가 즉시순환을 감지해
+        // t+1 피드백으로 자동 전환한다. 단 detach retarget 은 원 엣지 lag(0일 수 있음)을
+        // 유지하므로 self 로 보내면 lag=0 self-loop 이 될 수 있어 계속 막는다.
+        if (entry.nodeId === fromId && detachingId !== null) return false;
         const tgt = model.nodes[entry.nodeId];
         if (!tgt) return false;
         if (isExpressionNode(tgt)) {
@@ -306,7 +307,7 @@ export function Canvas({ initialFit = 'none' }: CanvasProps = {}): JSX.Element {
           };
         }
       }
-      updateEdgeDraft({ pointer: pos, lag, snap });
+      updateEdgeDraft({ pointer: pos, snap });
     },
     [edgeDraft, toCanvasCoords, updateEdgeDraft, modelStore, socketRegistry],
   );

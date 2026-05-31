@@ -7,7 +7,8 @@ import { assertStructuralInvariants } from '../../helpers/invariants.js';
  * L2 — Edge 가드: instantaneous cycle 거부, updateEdge 의 lag/from/to 변경 가드.
  *
  * contract:
- *   - addEdge: 추가 후 lag=0 만으로 cycle 형성 시 reject (instantaneous DAG 유지).
+ *   - addEdge: lag=0 으로 cycle(back-edge, self-loop 포함) 형성 시 t+1 피드백(lag=1)으로
+ *     자동 전환해 추가 (instantaneous DAG 유지). 거부하지 않는다.
  *   - updateEdge: lag/from/to 변경 후 cycle 형성 시 reject. 변경 전 모델은 보존.
  *   - removeEdge: incoming edge 모두 사라진 target 은 권위 회복 (pending → valid).
  *   - source-target 페어로 여러 edge 가능 (다른 shape 같은 페어).
@@ -19,7 +20,7 @@ describe('L2 Edge 가드 (cycle / update / remove)', () => {
     env = null;
   });
 
-  it('lag=0 multi-hop cycle 거부 — A→B→C→A 의 마지막 edge reject', () => {
+  it('lag=0 multi-hop cycle — A→B→C→A 의 마지막 edge 가 t+1 로 자동 전환', () => {
     env = createTestModelStore({ paused: true });
     const a = env.modelStore
       .getState()
@@ -46,16 +47,16 @@ describe('L2 Edge 가드 (cycle / update / remove)', () => {
         shape: { kind: 'linear', params: { slope: 1, offset: 0 } },
       }),
     ).not.toBeNull();
-    // C → A 는 cycle 닫힘.
-    expect(
-      env.modelStore.getState().addEdge({
-        from: c.id,
-        to: a.id,
-        shape: { kind: 'linear', params: { slope: 1, offset: 0 } },
-      }),
-    ).toBeNull();
+    // C → A 는 cycle 닫힘 — lag 미지정(0)으로 시도하면 t+1(lag=1)로 자동 전환되어 추가된다.
+    const back = env.modelStore.getState().addEdge({
+      from: c.id,
+      to: a.id,
+      shape: { kind: 'linear', params: { slope: 1, offset: 0 } },
+    });
+    expect(back).not.toBeNull();
+    expect(back!.lag).toBe(1);
 
-    expect(env.modelStore.getState().model.edgeOrder.length).toBe(2);
+    expect(env.modelStore.getState().model.edgeOrder.length).toBe(3);
     assertStructuralInvariants(env.modelStore);
   });
 
