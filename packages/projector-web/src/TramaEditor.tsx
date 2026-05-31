@@ -13,7 +13,6 @@ import { CanvasResizeHandle } from './canvas/CanvasResizeHandle.js';
 import { FunctionPicker } from './function-picker/FunctionPicker.js';
 import { UnitInspectorLayer } from './node/UnitInspectorLayer.js';
 import { BooleanInspectorLayer } from './node/BooleanInspectorLayer.js';
-import { ExecutionControl } from './execution-control/ExecutionControl.js';
 import { MiniPlayer } from './mini-player/MiniPlayer.js';
 import {
   TramaInstanceProvider,
@@ -211,7 +210,6 @@ function TramaEditorInner({
       {!isReadOnly && <FunctionPicker />}
       {!isReadOnly && <UnitInspectorLayer />}
       {!isReadOnly && <BooleanInspectorLayer />}
-      {!isReadOnly && <ExecutionControl />}
       <MiniPlayer />
 
       {!isFullscreen && height != null && onHeightChange != null && !isReadOnly && (

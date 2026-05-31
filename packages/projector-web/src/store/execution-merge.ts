@@ -45,7 +45,9 @@ export function computeExecutionState(
 } {
   let fresh: { executionState: ExecutionState; trajectory: ExecutionState[] };
   try {
-    const traj = executeModel(model, {
+    // 정적 재계산은 항상 1-step — lag=1 모델의 N-step 미리계산(최종 수렴값을 모델
+    // 열자마자 보여주던 것)을 하지 않는다. 시간 진행은 RAF/펄스 순환이 단독 담당.
+    const traj = executeModel({ ...model, execution: { ...model.execution, steps: 1 } }, {
       shapeRegistry,
       combinerRegistry,
       expressionEvaluator: fizzexExpressionEvaluator,
