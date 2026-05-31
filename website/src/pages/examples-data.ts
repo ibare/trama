@@ -395,48 +395,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 08. 생물·생태 — 포식자-피식자 (단순화)
-  {
-    id: 'predator-prey',
-    category: '생물·생태',
-    title: '토끼와 여우 — 늘면 줄고, 줄면 는다',
-    summary:
-      '토끼가 늘면 여우가 늘고, 여우가 늘면 토끼가 준다. lag=1 feedback 쌍방으로 진동을 만든다.',
-    build: () => {
-      let m = createEmptyModel(0);
-      m = addValueNode(m, {
-        id: 'n_rabbit',
-        label: '토끼',
-        unitId: 'count',
-        initialNumber: 40,
-        position: POS.left2,
-      });
-      m = addValueNode(m, {
-        id: 'n_fox',
-        label: '여우',
-        unitId: 'count',
-        initialNumber: 8,
-        position: POS.right2,
-      });
-      m = addEdge(m, {
-        id: 'e_rabbit_to_fox',
-        from: 'n_rabbit',
-        to: 'n_fox',
-        shape: linear(0.6, 0),
-        lag: 1,
-      });
-      m = addEdge(m, {
-        id: 'e_fox_to_rabbit',
-        from: 'n_fox',
-        to: 'n_rabbit',
-        shape: linear(-0.5, 0),
-        lag: 1,
-      });
-      return setExecution(m, { steps: 24, stepUnit: null });
-    },
-  },
-
-  // 09. 심리·학습 — 학습 곡선 (체감)
+  // 08. 심리·학습 — 학습 곡선 (체감)
   {
     id: 'learning-curve',
     category: '심리·학습',
@@ -469,7 +428,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 10. 심리 — Yerkes-Dodson (역U)
+  // 09. 심리 — Yerkes-Dodson (역U)
   {
     id: 'yerkes-dodson',
     category: '심리',
@@ -502,7 +461,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 11. 공부 — 공부시간 vs 점수 (S자)
+  // 10. 공부 — 공부시간 vs 점수 (S자)
   {
     id: 'study-score',
     category: '공부·일상',
@@ -535,7 +494,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 12. 요리 — 면 익힘 (조건 분기)
+  // 11. 요리 — 면 익힘 (조건 분기)
   {
     id: 'noodle-cook',
     category: '요리·일상',
@@ -581,7 +540,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 13. 운동 — 칼로리 누적 (generator + stock)
+  // 12. 운동 — 칼로리 누적 (generator + stock)
   {
     id: 'calorie-burn',
     category: '운동·일상',
@@ -614,7 +573,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 14. 비즈니스 — 광고비 vs 매출
+  // 13. 비즈니스 — 광고비 vs 매출
   {
     id: 'ad-spend',
     category: '비즈니스',
@@ -647,7 +606,7 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 15. 게임/RPG — HP/MP 회복과 피격
+  // 14. 게임/RPG — HP/MP 회복과 피격
   {
     id: 'rpg-hp',
     category: '게임·RPG',
