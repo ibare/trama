@@ -74,14 +74,11 @@ describe('단기+중기 통합 회귀 (T20)', () => {
     });
     env.modelStore.getState().setExecution({ steps: 3 });
 
+    // 정적 재계산은 1-step — 실 시간 누적은 RAF stepTicker 단독 책임.
     expect(env.modelStore.getState().executionState.simulationTimeMs).toBe(0);
-    // trajectory 도 모든 step 0 유지 — 실 시간 누적은 RAF stepTicker 단독 책임.
-    for (const s of env.modelStore.getState().trajectory) {
-      expect(s.simulationTimeMs).toBe(0);
-    }
   });
 
-  it('실행 중 scrubInitialValue — model.initialValue + executionState.values 둘 다 박제, trajectory 는 보존 (사용자 매뉴얼 송출)', () => {
+  it('실행 중 scrubInitialValue — model.initialValue + executionState.values 둘 다 박제 (사용자 매뉴얼 송출)', () => {
     // paused 상태에서 노드를 만들고 (assertEditable 우회), 실행으로 전환한 뒤
     // scrubInitialValue 의 실행 중 분기를 검증.
     env = createTestModelStore({ paused: true });
@@ -93,8 +90,6 @@ describe('단기+중기 통합 회귀 (T20)', () => {
     });
     const a = env.modelStore.getState().model.nodeOrder[0]!;
     env.timeSettingsStore.getState().setPaused(false);
-
-    const trajectoryBefore = env.modelStore.getState().trajectory;
 
     env.modelStore.getState().scrubInitialValue(a, 7);
 
@@ -109,9 +104,6 @@ describe('단기+중기 통합 회귀 (T20)', () => {
     // executionState.values 도 새 값.
     const v = after.executionState.values[a];
     expect(v && v.kind === 'numeric' ? v.n : null).toBe(7);
-    // trajectory 는 play() baseline 이라 실행 중에는 재계산하지 않음 (RAF stepTicker
-    // 와 펄스 cascade 가 단독 출처).
-    expect(after.trajectory).toBe(trajectoryBefore);
   });
 
   it('paused 중 scrubInitialValue 는 노드 값만 박제, 다운스트림 ValueNode 는 즉시 변하지 않음 (단기 P5)', () => {

@@ -58,8 +58,6 @@ function ValueNodeViewImpl({ id, incomingCount }: Props): JSX.Element | null {
   const updateNode = modelStore((s) => s.updateNode);
   const scrubInitialValue = modelStore((s) => s.scrubInitialValue);
   const outputConnected = useOutputConnected(id);
-  const playbackStep = modelStore((s) => s.playbackStep);
-  const trajectoryLength = modelStore((s) => s.trajectory.length);
   const selectNode = uiStore((s) => s.selectNode);
   const isEditing = uiStore((s) => s.editingNode?.id === id);
   const setEditingNode = uiStore((s) => s.setEditingNode);
@@ -145,14 +143,13 @@ function ValueNodeViewImpl({ id, incomingCount }: Props): JSX.Element | null {
   if (!node.position) return null;
   if (!layout) return null;
 
-  const { halfW, halfH, width, height } = layout;
+  const { halfW, width, height } = layout;
   const unit = resolveNodeUnit(node);
 
   // 입력성 노드(외부 입력이 없는 ValueNode)는 사용자가 의미를 직접 정한 값이라
   // focal 톤으로 강조. 나머지는 차분한 기본 톤.
   // pending 상태는 "토폴로지 정상, 첫 신호 미도착" — 점선 보더로 표준화한다.
   const isInputNode = !hasLag0Incoming;
-  const isFocal = node.isFocal;
   const stateClass = isPending ? 'is-pending' : isInputNode ? 'is-focal' : 'is-calm';
 
   const SkinLazy = node.skin ? getLazyNumericSkin(node.skin.kind) : null;
@@ -225,12 +222,6 @@ function ValueNodeViewImpl({ id, incomingCount }: Props): JSX.Element | null {
           mode={currentMode}
           onToggle={onToggleMode}
         />
-      )}
-
-      {isFocal && playbackStep !== null && (
-        <text className="trama-node-step-overlay" x={halfW + 6} y={-halfH + 10}>
-          step {playbackStep + 1} / {trajectoryLength}
-        </text>
       )}
 
       {layout.leftPin.sockets.map((s, i) => (

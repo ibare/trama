@@ -91,7 +91,6 @@ export function createSpawnPolicy(deps: SpawnPolicyDeps): SpawnPolicy {
     // 행위 전까지는 시간·값 전파 모두 침묵. 정지 중 mutation으로 인한 즉시
     // 박제와는 별개 — 시각·인과 전파만 차단한다.
     if (timeSettingsStore.getState().paused) return;
-    if (store.getState().playbackStep !== null) return;
     // medium 결정은 selector 한 자리. 'undulation' (현재 sine paradigm 같은
     // continuous source 의 본체 슬롯) 은 매 tick 신호값이 변하는 흐름이라 시각적
     // "입자(펄스)" 시맨틱과 어울리지 않는다. EdgeView 가 stroke 변조로 흐름을
@@ -141,7 +140,6 @@ export function createSpawnPolicy(deps: SpawnPolicyDeps): SpawnPolicy {
     sourceValue: ExecValue,
   ): void {
     if (timeSettingsStore.getState().paused) return;
-    if (store.getState().playbackStep !== null) return;
     // source slot 을 valid 로 켜고 pending 해제 — 펄스 발사 직전에 commit 해
     // EdgeView 의 isBranchingInactive selector 가 케이블을 solid 로 인식.
     // slot 0 (level) 은 handlePulseArrival stock 분기 setState 에서 이미 처리

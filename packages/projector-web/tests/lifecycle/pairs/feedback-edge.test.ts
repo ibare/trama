@@ -137,30 +137,4 @@ describe('L2 Feedback (lag=1) edge', () => {
 
     assertStructuralInvariants(env.modelStore);
   });
-
-  it('setExecution steps=N — feedback 있는 모델 trajectory N+1 길이 (initial + N step)', () => {
-    env = createTestModelStore({ paused: true });
-    const a = env.modelStore
-      .getState()
-      .addNode({ label: 'A', unitId: 'count', initialNumber: 5 });
-    const b = env.modelStore
-      .getState()
-      .addNode({ label: 'B', unitId: 'count', initialNumber: 0 });
-    if (!a || !b) throw new Error('add 실패');
-
-    env.modelStore.getState().addEdge({
-      from: a.id,
-      to: b.id,
-      shape: { kind: 'linear', params: { slope: 1, offset: 0 } },
-      lag: 1,
-    });
-
-    env.modelStore.getState().setExecution({ steps: 5 });
-
-    // trajectory 길이는 setExecution 결과에 따라 변동 — *최소 1* 임만 확인.
-    expect(env.modelStore.getState().trajectory.length).toBeGreaterThanOrEqual(1);
-    expect(env.modelStore.getState().model.execution.steps).toBe(5);
-
-    assertStructuralInvariants(env.modelStore);
-  });
 });

@@ -41,9 +41,8 @@ export function computeExecutionState(
   priorModel?: Model,
 ): {
   executionState: ExecutionState;
-  trajectory: ExecutionState[];
 } {
-  let fresh: { executionState: ExecutionState; trajectory: ExecutionState[] };
+  let fresh: { executionState: ExecutionState };
   try {
     // 정적 재계산은 항상 1-step — lag=1 모델의 N-step 미리계산(최종 수렴값을 모델
     // 열자마자 보여주던 것)을 하지 않는다. 시간 진행은 RAF/펄스 순환이 단독 담당.
@@ -60,10 +59,10 @@ export function computeExecutionState(
       // (`executionState.simulationTimeMs === 0`) 과 UI 의 isInitial sentinel
       // (ValueNodeView, BooleanValueNodeView) 이 모델 편집 한 번에 깨진다.
     });
-    fresh = { executionState: traj[traj.length - 1]!, trajectory: traj };
+    fresh = { executionState: traj[traj.length - 1]! };
   } catch {
     const init = initializeFromInitialValues(model);
-    fresh = { executionState: init, trajectory: [init] };
+    fresh = { executionState: init };
   }
   if (!prior) return fresh;
   // 생성기 런타임(cursor)과 마지막 emit 값은 모델 편집으로 리셋되면 안 된다.
@@ -177,6 +176,5 @@ export function computeExecutionState(
       observeExtractionRuntime: mergedExtractionRuntime,
       sequenceOutputs: mergedSequenceOutputs,
     }),
-    trajectory: fresh.trajectory,
   };
 }

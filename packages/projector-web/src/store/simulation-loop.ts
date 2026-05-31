@@ -93,8 +93,7 @@ export function createSimulationLoop(deps: SimulationLoopDeps): SimulationLoop {
   }
 
   function tickGenerators(): void {
-    const { model, executionState, playbackStep } = store.getState();
-    if (playbackStep !== null) return;
+    const { model, executionState } = store.getState();
     // 시뮬레이션 시간은 generator 유무와 무관하게 paused=false 동안 항상 진행한다.
     // RAF 루프가 시뮬레이션 시간축의 유일한 출처. generator emit 은 그 시간 안에서
     // 일어나는 부수 효과로, gate 조건을 만족하는 generator 가 있을 때만 함께 갱신된다.
@@ -177,10 +176,6 @@ export function createSimulationLoop(deps: SimulationLoopDeps): SimulationLoop {
     const wallDt = now - lastWallNowMs;
     lastWallNowMs = now;
     if (timeSettingsStore.getState().paused) {
-      simAccumMs = 0;
-      return;
-    }
-    if (store.getState().playbackStep !== null) {
       simAccumMs = 0;
       return;
     }

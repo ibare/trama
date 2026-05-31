@@ -70,8 +70,7 @@ export function createPulseArrivalHandler(
   } = deps;
 
   return function handlePulseArrival(pulse: Pulse): void {
-    const { model, executionState, playbackStep } = store.getState();
-    if (playbackStep !== null) return;
+    const { model, executionState } = store.getState();
 
     const targetNode = model.nodes[pulse.targetNodeId];
     if (!targetNode || !model.nodes[pulse.sourceNodeId]) return;

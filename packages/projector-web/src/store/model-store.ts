@@ -12,7 +12,6 @@ import {
   addValueNode as addValueNodeOp,
   buildTopology,
   createEmptyModel,
-  hasFeedbackEdges,
   initializeFromInitialValues,
   isConditionNode,
   isExpressionNode,
@@ -62,10 +61,6 @@ import { createSpawnPolicy, type SpawnPolicy } from './spawn-policy.js';
 import { createPulseArrivalHandler } from './pulse-arrival.js';
 import { createSimulationLoop } from './simulation-loop.js';
 import { createExecutionStore, type ExecutionStore } from './execution-store.js';
-import {
-  createPlaybackController,
-  type PlaybackController,
-} from './playback-controller.js';
 import { combinerRegistry, shapeRegistry } from './registries.js';
 import { fizzexExpressionEvaluator } from '../expression/fizzex-evaluator.js';
 import type { PulseRegistry, Pulse } from '../pulse/pulse-registry.js';
@@ -78,10 +73,6 @@ export interface ModelStore {
   model: Model;
   /** propagation/iteration 결과의 최종 상태(가장 마지막 timestep). UI는 이걸 본다. */
   executionState: ExecutionState;
-  /** N-step trajectory (steps>1일 때만 의미). */
-  trajectory: ExecutionState[];
-  /** 재생 중이면 현재 step index(0..N-1), 아니면 null. */
-  playbackStep: number | null;
 
   // commands ---------------------------------------------------------------
   setModel: (next: Model) => void;
@@ -125,9 +116,6 @@ export interface ModelStore {
    * (첫 ▶ 진입 시 unpause 분기가 모든 ValueNode 를 일괄 시드한다).
    */
   emitValueOutput: (id: NodeId) => void;
-
-  /** trajectory를 step-by-step 애니메이션 재생 (§ 11.7). feedback 모델에서만 의미. */
-  play: () => void;
 
   /**
    * 시뮬레이션 전체 리셋. 모델(노드/엣지/initialValue)은 보존, 실행상태만 초기화.
@@ -195,9 +183,6 @@ export function createModelStore({
   // L5-6: model+executionState commit 경로의 단일 헬퍼. 위 lazy-let 들과 동일
   // 패턴 — store 생성 이후 createExecutionStore 가 합쳐 init.
   let commitModelMutation!: ExecutionStore['commitModelMutation'];
-  // L5-7: trajectory playback 컨트롤러. token / timer / scheduleStep 모두 factory
-  // closure 로 캡슐화. play / pause / resumeIfActive / invalidate 표면만 호출.
-  let playbackController!: PlaybackController;
   /**
    * 모델 편집 가능 여부 — paused일 때만 true. 재생 중에는 console.warn 후 false.
    * 단일 진입점으로 모든 mutation 액션이 통과해 "정지 중에만 편집"을 강제한다.
@@ -236,7 +221,6 @@ export function createModelStore({
         if (n && isValueNode(n)) pausedAtValueSnapshot.set(nid, n.initialValue);
       }
       stopSimulationLoop();
-      playbackController.pause();
       return;
     }
     // 첫 ▶ 진입 (직전 t=0) 이면 ValueNode 매뉴얼 송출기들의 초기값을 일괄
@@ -274,15 +258,12 @@ export function createModelStore({
       }
     }
     startSimulationLoopIfNeeded();
-    playbackController.resumeIfActive();
   };
   simulationOrchestrator.onPauseTransition('effects', pausedTransitionHandler);
 
   const store = create<ModelStore>((set, get) => ({
     model: initial,
     executionState: initialExec.executionState,
-    trajectory: initialExec.trajectory,
-    playbackStep: null,
 
     setModel: (next) => {
       if (!assertEditable()) return;
@@ -527,8 +508,6 @@ export function createModelStore({
     //  - 펄스 도착 시 handlePulseArrival 의 becameInvalid 분기가 computeExecutionState
     //    를 fresh 호출하면 ValueNode 의 값이 model.initialValue 로 복원된다 — 박제값이
     //    이때 휘발되면 ConditionNode 평가가 stale.
-    // 차이는 trajectory 재계산뿐: paused 는 play() baseline 이므로 재계산하고, 실행 중
-    // 에는 RAF stepTicker 와 펄스 cascade 가 단독 출처이므로 trajectory 는 그대로 둔다.
     // paused 분기에서도 다운스트림 ValueNode 의 executionState 는 즉시 변하지 않는다 —
     // executeModel 의 paused 가드가 source propagation 을 차단하기 때문. trama 사상상
     // 효과는 펄스 도착 시점에만 발현되므로, paused 중 변경값은 ▶ 재진입 시
@@ -553,10 +532,6 @@ export function createModelStore({
       }
       const after = updateNodeOp(before, id, { initialValue: nextValueRecord });
       if (after === before) return;
-      const isPaused = timeSettingsStore.getState().paused;
-      const nextTrajectory = isPaused
-        ? computeExecutionState(after, get().executionState, true, before).trajectory
-        : null;
       set((s) => {
         const nextValues: Record<NodeId, ExecValue> = {
           ...s.executionState.values,
@@ -570,7 +545,6 @@ export function createModelStore({
             values: nextValues,
             validOutputs: nextValid,
           }),
-          ...(nextTrajectory ? { trajectory: nextTrajectory } : {}),
         };
       });
       nodeFlashRegistry.trigger(id);
@@ -587,22 +561,13 @@ export function createModelStore({
       spawnOutgoingPulses(model, executionState, id);
     },
 
-    play: () => {
-      playbackController.play();
-    },
-
     resetSimulation: () => {
       // 재생 중 리셋을 누르면 시간 0 + 정지 상태로 — "처음으로 되감기".
       timeSettingsStore.getState().setPaused(true);
       stopSimulationLoop();
-      playbackController.invalidate();
       pulseRegistry.clearAll();
       const fresh = initializeFromInitialValues(get().model);
-      set({
-        executionState: fresh,
-        trajectory: [fresh],
-        playbackStep: null,
-      });
+      set({ executionState: fresh });
     },
   }));
 
@@ -635,11 +600,6 @@ export function createModelStore({
     spawnOutgoingPulses,
     reconcileSimulationLoop,
   }));
-  playbackController = createPlaybackController({
-    store,
-    timeSettingsStore,
-    nodeFlashRegistry,
-  });
   handlePulseArrival = createPulseArrivalHandler({
     store,
     nodeFlashRegistry,
@@ -651,11 +611,6 @@ export function createModelStore({
   pulseRegistry.setArrivalHandler(handlePulseArrival);
 
   return store;
-}
-
-/** feedback 엣지 유무는 N-step 컨트롤 표시 결정에 사용. */
-export function selectHasFeedback(s: Pick<ModelStore, 'model'>): boolean {
-  return hasFeedbackEdges(s.model);
 }
 
 /**

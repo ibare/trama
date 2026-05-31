@@ -67,7 +67,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     ) {
     font-family: inherit;
@@ -90,7 +89,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     ):hover {
     border-color: var(--color-node-stroke-calm);
@@ -101,7 +99,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     ):focus-visible,
 [data-trama-root]
@@ -109,7 +106,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     ):focus {
     border-color: var(--color-node-text-primary);
@@ -122,7 +118,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     )::-webkit-outer-spin-button,
 [data-trama-root]
@@ -130,7 +125,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     )::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -143,7 +137,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     )[type="number"] {
     -moz-appearance: textfield;
@@ -155,7 +148,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     )::placeholder {
     color: var(--color-text-hint);
@@ -166,7 +158,6 @@
         .trama-form-input,
         .trama-shape-editor-input,
         .trama-unit-inspector-range-input,
-        .trama-exec-control input,
         .trama-node-name-input
     )::selection {
     background: rgba(42, 38, 32, 0.12);
