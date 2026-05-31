@@ -224,6 +224,8 @@ export function createPulseArrivalHandler(
 
     // Stock — pulse 도착 시 값을 그대로 누적. propagate descriptor 는
     // RAF/scrub 경로에서 level 을 유지만 하므로, 누적의 단일 출처가 여기에 박힌다.
+    // lag=0(즉시 유입)·lag=1(피드백 유입, 예: 잔액→이자→잔액 복리 순환) 모두 도착
+    // 시점에 누적한다 — lag=1 은 펄스 travel 시간이 t+1 지연의 시각화다.
     if (isStockNode(targetNode)) {
       const edge = model.edgeOrder
         .map((eid) => model.edges[eid])
@@ -232,7 +234,6 @@ export function createPulseArrivalHandler(
             !!e &&
             e.to === pulse.targetNodeId &&
             e.from === pulse.sourceNodeId &&
-            (e.lag ?? 0) === 0 &&
             (e.sourceSlotIndex ?? 0) === (pulse.sourceSlotIndex ?? 0),
         );
       if (!edge) return;

@@ -336,31 +336,62 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
     },
   },
 
-  // 07. 경제 — 복리 저축 (feedback)
+  // 07. 경제 — 복리 저축 (stock 자기참조 순환)
   {
     id: 'compound-interest',
     category: '경제',
-    title: '복리 — 자기 자신에게 되먹임',
+    title: '복리 — 잔액이 잔액을 부른다',
     summary:
-      '잔액 → 잔액 으로 lag=1 feedback. slope=1.05 로 한 단계마다 5% 씩 불어난다. timestepN 을 크게 두면 시간 진화가 보인다.',
+      '원금이 잔액(stock)에 들어오고, 잔액은 매 주기 자기 5% 를 이자로 t+1 되먹여 누적한다. 잔액 → 이자(×0.05) → 잔액 유입의 순환 — 펄스가 한 바퀴 돌 때마다 불어난다.',
     build: () => {
       let m = createEmptyModel(0);
+      // 원금(value) — ▶ 시 시드되어 잔액에 초기 자본을 한 번 주입하며 순환을 시작시킨다.
       m = addValueNode(m, {
+        id: 'n_seed',
+        label: '원금',
+        unitId: 'krw',
+        initialNumber: 1_000_000,
+        position: { x: 120, y: 180 },
+      });
+      // 잔액(stock) — 유입을 누적. 원금 + 매 주기 이자가 slot 0(가산)으로 들어온다.
+      m = addStockNode(m, {
         id: 'n_bal',
         label: '잔액',
         unitId: 'krw',
-        initialNumber: 1_000_000,
-        position: POS.center,
+        initialLevel: 0,
+        position: { x: 440, y: 180 },
         isFocal: true,
       });
+      // 이자 = 잔액 × 0.05.
+      m = addExpressionNode(m, {
+        id: 'n_interest',
+        label: '이자',
+        latex: 'b \\cdot 0.05',
+        variables: ['b'],
+        position: { x: 740, y: 320 },
+      });
+      // 원금 → 잔액 유입(lag0, 1회 주입).
+      m = addEdge(m, { id: 'e_seed', from: 'n_seed', to: 'n_bal', shape: none(), slotIndex: 0 });
+      // 잔액 level → 이자식 b (lag0).
       m = addEdge(m, {
-        id: 'e_fb',
+        id: 'e_lvl',
         from: 'n_bal',
+        to: 'n_interest',
+        shape: none(),
+        slotIndex: 0,
+        sourceSlotIndex: 0,
+      });
+      // 이자 → 잔액 유입(slot 0 가산), t+1 되먹임 — 이 엣지가 순환을 닫는다.
+      m = addEdge(m, {
+        id: 'e_int',
+        from: 'n_interest',
         to: 'n_bal',
-        shape: linear(1.05, 0),
+        shape: none(),
+        slotIndex: 0,
+        sourceSlotIndex: 0,
         lag: 1,
       });
-      return setExecution(m, { steps: 12, stepUnit: 'year' });
+      return setExecution(m, { steps: 1, stepUnit: 'year' });
     },
   },
 
