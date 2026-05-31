@@ -43,9 +43,9 @@ export interface SpawnPolicyDeps {
 
 export interface SpawnPolicy {
   /**
-   * 주어진 source 노드의 lag=0 outgoing edges 에 대해 펄스를 spawn.
-   * lag=1 feedback 엣지는 제외. 출력 슬롯이 invalid 면 skip. playback 중이면
-   * spawn 자체를 막는다.
+   * 주어진 source 노드의 outgoing edges(lag=0·lag=1 모두) 에 대해 펄스를 spawn.
+   * lag=1 은 피드백 — travel 시간이 지연 시각화이고 도착 시 피드백 분기가 처리한다.
+   * 출력 슬롯이 invalid 면 skip. playback 중이면 spawn 자체를 막는다.
    *
    * allowedSlots 가 주어지면 해당 슬롯 인덱스에 속한 outgoing edge 만 spawn —
    * 호출자가 "이번 step 에 실제로 갱신/emit 된 슬롯" 만 추려 넘기는 경로용.
@@ -103,7 +103,8 @@ export function createSpawnPolicy(deps: SpawnPolicyDeps): SpawnPolicy {
     for (const eid of model.edgeOrder) {
       const e = model.edges[eid];
       if (!e || e.from !== sourceNodeId) continue;
-      if ((e.lag ?? 0) !== 0) continue;
+      // lag=0(즉시)·lag=1(피드백) 모두 펄스를 흘린다. lag=1 은 케이블 travel 시간이
+      // t+1 지연의 시각화이고, 도착 시 pulse-arrival 의 피드백 분기가 처리한다.
       const slot = e.sourceSlotIndex ?? 0;
       if (allowedSlots && !allowedSlots.has(slot)) continue;
       if (!selectIsSlotActive(executionState, sourceNodeId, slot)) continue;

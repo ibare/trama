@@ -1,11 +1,17 @@
 import type { StoreApi } from 'zustand';
 import {
   asBooleanGate,
+  booleanValue,
   cascadeInvalidation,
+  clampToUnit,
   computeStockRate,
+  defaultNodeKindRegistry,
+  defaultUnitCatalog,
+  getNodeOutputUnit,
   isGeneratorNode,
   isSequence,
   isStockNode,
+  isValueNode,
   numericValue,
   outputKey,
   pruneStockWindow,
@@ -69,6 +75,68 @@ export function createPulseArrivalHandler(
 
     const targetNode = model.nodes[pulse.targetNodeId];
     if (!targetNode || !model.nodes[pulse.sourceNodeId]) return;
+
+    // lag=1 피드백 펄스 — 들어온 기여를 target(ValueNode)의 combiner 로 적용한다.
+    // recomputeNode 는 lag=0 입력만 보므로(topology) 별도 분기로 처리. 단일 펄스라
+    // combine([기여]) 는 사실상 기여값으로의 대체(누적 없음 — § ④). 값이 바뀌면
+    // outgoing 재spawn 으로 순환이 이어지고, 안 바뀌면(self-loop 자기대체 등) 멈춰
+    // 무한 루프를 막는다. travel 시간이 t+1 지연의 시각화다.
+    const arrivalEdge = model.edges[pulse.edgeId];
+    if (arrivalEdge && arrivalEdge.lag === 1 && isValueNode(targetNode)) {
+      const sv = pulse.sourceValue;
+      if (isSequence(sv)) return;
+      const v = unwrap(resolveScalar(sv, executionState.simulationTimeMs));
+      let finalNum: number | undefined;
+      let finalBool: boolean | undefined;
+      let numUnitId: string | undefined;
+      if (targetNode.initialValue.kind === 'numeric' && v.kind === 'numeric') {
+        const combiner = combinerRegistry.getOfKind(targetNode.combiner, 'numeric');
+        if (!combiner) return;
+        const contrib = arrivalEdge.inverted ? -v.n : v.n;
+        const unit = getNodeOutputUnit(targetNode, defaultUnitCatalog, defaultNodeKindRegistry);
+        finalNum = clampToUnit(combiner.combine([contrib]), unit);
+        numUnitId = targetNode.initialValue.unitId;
+      } else if (targetNode.initialValue.kind === 'boolean' && v.kind === 'boolean') {
+        const combiner = combinerRegistry.getOfKind(targetNode.combiner, 'boolean');
+        if (!combiner) return;
+        const contrib = arrivalEdge.inverted ? !v.b : v.b;
+        finalBool = combiner.combine([contrib]);
+      } else {
+        return; // 종류 불일치 — 기여하지 않음
+      }
+      // 값 변경 여부 — 불변이면 재spawn 하지 않아 순환이 멈춘다(self-loop 자기대체 등).
+      const prevEv = executionState.values[pulse.targetNodeId];
+      const pv = prevEv && !isSequence(prevEv)
+        ? unwrap(resolveScalar(prevEv, executionState.simulationTimeMs))
+        : undefined;
+      let changed = true;
+      if (finalNum !== undefined && pv?.kind === 'numeric') changed = pv.n !== finalNum;
+      else if (finalBool !== undefined && pv?.kind === 'boolean') changed = pv.b !== finalBool;
+      const nextValue: ExecValue =
+        finalNum !== undefined
+          ? numericValue(finalNum, numUnitId!)
+          : booleanValue(finalBool!);
+      store.setState((s) => {
+        const slotKey = outputKey(pulse.targetNodeId, 0);
+        const newValid = new Set(s.executionState.validOutputs);
+        newValid.add(slotKey);
+        const newPending = new Set(s.executionState.pendingOutputs);
+        newPending.delete(slotKey);
+        return {
+          executionState: commitExecutionState(s.executionState, {
+            values: { ...s.executionState.values, [pulse.targetNodeId]: nextValue },
+            validOutputs: newValid,
+            pendingOutputs: newPending,
+          }),
+        };
+      });
+      nodeFlashRegistry.trigger(pulse.targetNodeId);
+      if (changed) {
+        const latest = store.getState();
+        spawnOutgoingPulses(latest.model, latest.executionState, pulse.targetNodeId);
+      }
+      return;
+    }
 
     // Generator는 boolean gate 입력을 받지만 자기 값은 ticker가 만든다.
     // 펄스 도착 시 (a) gateOpen 캐시를 펄스 source 값으로 갱신, (b) ticker
