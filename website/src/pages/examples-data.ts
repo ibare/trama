@@ -4,6 +4,7 @@ import {
   addEdge,
   addExpressionNode,
   addGeneratorNode,
+  addObserveNode,
   addStockNode,
   addValueNode,
   createEmptyModel,
@@ -645,6 +646,242 @@ export const EXAMPLES: ReadonlyArray<ExampleSpec> = [
         inverted: true,
       });
       return setExecution(m, { steps: 20, stepUnit: null });
+    },
+  },
+
+  // 15. 수학·수열 — 등차수열 (공차 누적)
+  {
+    id: 'arithmetic-sequence',
+    category: '수학·수열',
+    title: '등차수열 — 공차가 매 항 쌓인다',
+    summary:
+      '초항(stock 초기값)에 매 항 공차 d 가 더해진다. generator 가 일정한 d 를 발산하고 stock 이 누적 — aₙ = a₁ + (n−1)d 가 항별로 자란다.',
+    build: () => {
+      let m = createEmptyModel(0);
+      // 공차 d=2 를 매 틱 일정하게 발산 (step=0 이면 매번 같은 값).
+      m = addGeneratorNode(m, {
+        id: 'n_d',
+        label: '공차 d',
+        params: { kind: 'counter', start: 2, step: 0 },
+        position: POS.left2,
+      });
+      // 초항 a₁=3 을 stock 초기값으로. 매 항 d 가 누적되어 등차수열을 만든다.
+      m = addStockNode(m, {
+        id: 'n_an',
+        label: '항 aₙ',
+        unitId: 'count',
+        initialLevel: 3,
+        position: POS.right2,
+        isFocal: true,
+      });
+      m = addEdge(m, {
+        id: 'e1',
+        from: 'n_d',
+        to: 'n_an',
+        shape: linear(1, 0),
+      });
+      return setExecution(m, { steps: 7, stepUnit: null });
+    },
+  },
+
+  // 16. 수학·삼각함수 — 단진동 (sine generator)
+  {
+    id: 'harmonic-motion',
+    category: '수학·삼각함수',
+    title: '단진동 — y = A·sin(ωt)',
+    summary:
+      'sine generator 가 진폭 A, 각속도 ω 의 사인파를 발산하고 observe 노드가 파형을 비춘다. 주기 T = 2π/ω — 진동·주기현상의 기본형.',
+    build: () => {
+      let m = createEmptyModel(0);
+      m = addGeneratorNode(m, {
+        id: 'n_wave',
+        label: '사인파',
+        params: { kind: 'sine', amplitude: 5, omega: 0.4 },
+        position: POS.left2,
+      });
+      m = addObserveNode(m, {
+        id: 'n_obs',
+        label: '변위',
+        position: POS.right2,
+        isFocal: true,
+      });
+      m = addEdge(m, {
+        id: 'e1',
+        from: 'n_wave',
+        to: 'n_obs',
+        shape: none(),
+      });
+      return setExecution(m, { steps: 32, stepUnit: null });
+    },
+  },
+
+  // 17. 수학·미적분 — 적분으로서의 거리 (가속도→속도→위치)
+  {
+    id: 'integral-distance',
+    category: '수학·미적분',
+    title: '적분 = 거리 — 가속도→속도→위치 2단 누적',
+    summary:
+      '일정 가속도가 속도(stock)에 쌓여 v=at, 그 속도가 다시 위치(stock)에 쌓여 x=½at². stock 누적이 곧 적분 — 두 번 적분하면 거리가 나온다.',
+    build: () => {
+      let m = createEmptyModel(0);
+      // 일정 가속도 a=2 를 매 틱 발산.
+      m = addGeneratorNode(m, {
+        id: 'n_a',
+        label: '가속도 a',
+        params: { kind: 'counter', start: 2, step: 0 },
+        position: POS.left3,
+      });
+      // 속도 = ∫a dt (가속도 누적).
+      m = addStockNode(m, {
+        id: 'n_v',
+        label: '속도 v',
+        unitId: 'mps',
+        initialLevel: 0,
+        position: POS.mid3,
+      });
+      // 위치 = ∫v dt (속도 누적).
+      m = addStockNode(m, {
+        id: 'n_x',
+        label: '위치 x',
+        unitId: 'm',
+        initialLevel: 0,
+        position: POS.right3,
+        isFocal: true,
+      });
+      m = addEdge(m, { id: 'e_av', from: 'n_a', to: 'n_v', shape: linear(1, 0) });
+      // 속도 stock level → 위치 stock 누적. stock→stock 직접 적분.
+      m = addEdge(m, {
+        id: 'e_vx',
+        from: 'n_v',
+        to: 'n_x',
+        shape: none(),
+        slotIndex: 0,
+        sourceSlotIndex: 0,
+      });
+      return setExecution(m, { steps: 12, stepUnit: null });
+    },
+  },
+
+  // 18. 수학·지수 — 반감기 (stock self-loop 감산)
+  {
+    id: 'half-life',
+    category: '수학·지수',
+    title: '반감기 — 매 주기 절반이 사라진다',
+    summary:
+      '잔존량(stock)이 매 주기 자기 절반을 덜어낸다. 잔존량 → “n·0.5” → 잔존량 감산(t+1)의 순환 — Nₜ = N₀·(½)ᵗ 의 지수 감소.',
+    build: () => {
+      let m = createEmptyModel(0);
+      // 초기량 N₀=1024 — 매 주기 절반씩 줄어 7스텝이면 8 까지 떨어진다.
+      m = addStockNode(m, {
+        id: 'n_amount',
+        label: '잔존량 N',
+        unitId: 'count',
+        initialLevel: 1024,
+        position: POS.left2,
+        isFocal: true,
+      });
+      // 감소량 = N · 0.5.
+      m = addExpressionNode(m, {
+        id: 'n_half',
+        label: '감소량',
+        latex: 'n \\cdot 0.5',
+        variables: ['n'],
+        position: POS.right2,
+      });
+      // 잔존량 level → 감소량식 n (lag0).
+      m = addEdge(m, {
+        id: 'e_lvl',
+        from: 'n_amount',
+        to: 'n_half',
+        shape: none(),
+        slotIndex: 0,
+        sourceSlotIndex: 0,
+      });
+      // 감소량 → 잔존량 감산(inverted), t+1 되먹임 — 이 엣지가 순환을 닫는다.
+      m = addEdge(m, {
+        id: 'e_dec',
+        from: 'n_half',
+        to: 'n_amount',
+        shape: none(),
+        slotIndex: 0,
+        sourceSlotIndex: 0,
+        inverted: true,
+        lag: 1,
+      });
+      return setExecution(m, { steps: 7, stepUnit: null });
+    },
+  },
+
+  // 19. 수학·확률통계 — 정규분포 샘플링
+  {
+    id: 'normal-sampling',
+    category: '수학·확률통계',
+    title: '정규분포 — 평균 근처에 모이는 난수',
+    summary:
+      'normal generator 가 평균 μ, 표준편차 σ 의 종 모양 난수를 매 틱 뽑고 observe 가 시계열로 비춘다. 대부분 μ 근처, 가끔 멀리 — 무작위지만 seed 로 재현 가능.',
+    build: () => {
+      let m = createEmptyModel(0);
+      m = addGeneratorNode(m, {
+        id: 'n_rng',
+        label: '정규난수',
+        params: { kind: 'normal', mean: 50, stdev: 12, seed: 42 },
+        position: POS.left2,
+      });
+      m = addObserveNode(m, {
+        id: 'n_obs',
+        label: '표본값',
+        position: POS.right2,
+        isFocal: true,
+      });
+      m = addEdge(m, {
+        id: 'e1',
+        from: 'n_rng',
+        to: 'n_obs',
+        shape: none(),
+      });
+      return setExecution(m, { steps: 40, stepUnit: null });
+    },
+  },
+
+  // 20. 수학·함수 — 이차함수 (식 노드)
+  {
+    id: 'quadratic',
+    category: '수학·함수',
+    title: '이차함수 — y = x²',
+    summary:
+      'x 를 식 노드 “x²” 에 흘려보낸다. x 를 키우면 y 는 제곱으로 가파르게 자란다 — 가장 단순한 비선형 함수.',
+    build: () => {
+      let m = createEmptyModel(0);
+      m = addValueNode(m, {
+        id: 'n_x',
+        label: 'x',
+        unitId: 'count',
+        initialNumber: 3,
+        position: POS.left3,
+      });
+      m = addExpressionNode(m, {
+        id: 'n_sq',
+        label: 'x²',
+        latex: 'x^{2}',
+        variables: ['x'],
+        position: POS.mid3,
+      });
+      m = addValueNode(m, {
+        id: 'n_y',
+        label: 'y',
+        unitId: 'count',
+        initialNumber: 0,
+        position: POS.right3,
+      });
+      m = addEdge(m, { id: 'e_x', from: 'n_x', to: 'n_sq', shape: none(), slotIndex: 0 });
+      m = addEdge(m, {
+        id: 'e_y',
+        from: 'n_sq',
+        to: 'n_y',
+        shape: none(),
+        sourceSlotIndex: 0,
+      });
+      return setExecution(m, { steps: 1, stepUnit: null });
     },
   },
 ];
