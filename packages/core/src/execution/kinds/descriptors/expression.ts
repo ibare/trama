@@ -25,6 +25,8 @@ export const expressionNodeDescriptor: NodeKindDescriptor<
   initialValidSlots: () => [],
   // fizzex는 numeric 전용 — boolean 변수는 propagate에서도 거부된다.
   inputAccepts: () => [{ value: 'numeric' }],
+  /** 슬롯 인덱스 = variables 배열 인덱스. 식이 바뀌면 arity 도 따라 바뀐다. */
+  inputSlotCount: (node) => node.variables.length,
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

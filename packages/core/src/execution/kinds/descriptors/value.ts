@@ -66,6 +66,8 @@ export const valueNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'valu
   // ValueNode의 PortType은 initialValue의 kind 그대로 — boolean ValueNode가
   // 추가되어도 동일 디스크립터에서 분기된다.
   inputAccepts: (node) => [{ value: node.initialValue.kind }],
+  /** 다중 contribution — slotIndex 로 구분하지 않고 combiner 가 합친다. */
+  inputSlotCount: () => null,
   outputSlots: (node) => [{ index: 0, value: node.initialValue.kind }],
   outputUnit: (node, catalog) => {
     // 단위는 numeric Value 안에 종속 — boolean ValueNode는 단위 없음.

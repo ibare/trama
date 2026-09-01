@@ -38,6 +38,20 @@ export interface NodeKindDescriptor<N extends Node = Node> {
    */
   inputAccepts(node: N, ctx?: PortTypeContext): readonly PortSpec[] | null;
   /**
+   * 입력 슬롯 수 — 엣지의 `slotIndex` 가 가리킬 수 있는 자리의 개수.
+   *
+   * - `0`   : 입력을 받지 않는다. [[inputAccepts]] 가 null 인 종류와 짝을 이룬다.
+   * - `n>0` : 고정 슬롯 n 개. 유효한 slotIndex 는 0..n-1.
+   * - `null`: 슬롯 인덱스 개념이 없는 다중 입력. 들어오는 엣지가 몇 개든 slotIndex 로
+   *           구분되지 않으며, 결합 방식은 각 디스크립터 propagate 의 책임이다
+   *           (ValueNode 의 combiner, GeneratorNode 의 게이트 판정 등).
+   *
+   * [[inputAccepts]] 가 입력의 *타입* 을 소유하는 것과 짝을 이뤄 이 필드는 *개수* 만
+   * 소유한다. 슬롯 수가 노드 내용에 따라 달라지는 종류(ExpressionNode 의 variables)는
+   * node 를 읽어 계산한다.
+   */
+  inputSlotCount(node: N, ctx?: PortTypeContext): number | null;
+  /**
    * 이 노드의 출력 슬롯 명세. 인덱스 0..n-1 순서. 단출력 노드는 길이 1.
    * Condition 처럼 다출력은 [true 슬롯, false 슬롯] 형태로 P4 에서 정의된다.
    *

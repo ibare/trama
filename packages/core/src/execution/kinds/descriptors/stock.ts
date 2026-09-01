@@ -33,6 +33,8 @@ export const stockNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'stoc
   initialValue: (node) => numericValue(node.initialLevel, node.unitId),
   initialValidSlots: () => [0],
   inputAccepts: () => [{ value: 'numeric' }],
+  /** slot 0 inflow / slot 1 outflow. */
+  inputSlotCount: () => 2,
   outputSlots: () => [
     { index: 0, value: 'numeric', label: 'level' },
     { index: 1, value: 'numeric', label: 'overflow' },

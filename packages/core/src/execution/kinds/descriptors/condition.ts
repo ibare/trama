@@ -48,6 +48,7 @@ export const conditionNodeDescriptor: NodeKindDescriptor<
   initialValue: () => undefined,
   initialValidSlots: () => [],
   inputAccepts: () => [{ value: 'numeric' }],
+  inputSlotCount: () => 1,
   outputSlots: () => [
     { index: 0, value: 'numeric', meta: 'boolean', label: 'true', branching: true },
     { index: 1, value: 'numeric', meta: 'boolean', label: 'false', branching: true },

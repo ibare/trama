@@ -83,6 +83,20 @@ export function getInputAccepts(
 }
 
 /**
+ * 노드의 입력 슬롯 수. `null` 이면 슬롯 인덱스로 구분되지 않는 다중 입력이다.
+ * 미등록 종류는 `null` 로 안전 폴백 — 알 수 없는 종류에 대해 arity 를 단정하지 않는다.
+ */
+export function getInputSlotCount(
+  node: Node,
+  registry: NodeKindRegistry = defaultNodeKindRegistry,
+  model?: Model,
+): number | null {
+  const desc = registry.forNode(node);
+  if (!desc) return null;
+  return desc.inputSlotCount(node, model ? { model, registry } : undefined);
+}
+
+/**
  * 노드의 scalar 입력 PortType (slot 0, value 만). null 이면 입력 없음 또는 sequence-only.
  * 미등록 종류는 null 로 안전 폴백.
  *

@@ -44,6 +44,7 @@ import {
   getOutputSlotAt,
   getInputAccepts,
   getInputPortType,
+  getInputSlotCount,
   getOutputPortType,
 } from './queries.js';
 
@@ -56,6 +57,7 @@ export {
   getOutputSlotAt,
   getInputAccepts,
   getInputPortType,
+  getInputSlotCount,
   getOutputPortType,
 };
 export type { NodeKindRegistry };

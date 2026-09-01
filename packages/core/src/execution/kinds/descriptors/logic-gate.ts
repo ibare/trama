@@ -27,6 +27,8 @@ export const logicGateNodeDescriptor: NodeKindDescriptor<
   initialValue: () => undefined,
   initialValidSlots: () => [],
   inputAccepts: () => [{ value: 'boolean' }],
+  /** 입력 개수 가변 — 몇 개가 들어오든 operator 로 결합된다. */
+  inputSlotCount: () => null,
   outputSlots: () => [{ index: 0, value: 'boolean', branching: true }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

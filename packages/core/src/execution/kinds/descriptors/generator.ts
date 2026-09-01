@@ -49,6 +49,11 @@ export const generatorNodeDescriptor: NodeKindDescriptor<
     { value: 'boolean' },
     { value: 'numeric', meta: 'boolean' },
   ],
+  /**
+   * 게이트 엣지는 슬롯 인덱스로 구분되지 않는 다중 입력이다 — 몇 개가 들어오든
+   * 전부 게이트 판정에 쓰인다. 입력이 없으면 자유 발화.
+   */
+  inputSlotCount: () => null,
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

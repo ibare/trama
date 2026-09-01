@@ -47,6 +47,7 @@ export const observeNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'ob
   initialValue: () => undefined,
   initialValidSlots: () => [],
   inputAccepts: (node, ctx) => [passthroughSourceSpec(node, ctx)],
+  inputSlotCount: () => 1,
   // 슬롯 0: source passthrough(본체) — scalar 든 sequence 든 source spec 그대로.
   // 슬롯 1: 누적 추출 sequence. scalar source 면 본체가 한 step 한 sample 씩 쌓는
   //   누적 본체이고, sequence source 면 본체 자체가 누적이므로 source sequence 를
