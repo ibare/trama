@@ -6,4 +6,5 @@ export * from './combiners/index.js';
 export * from './generators/index.js';
 export * from './execution/index.js';
 export * from './schema/index.js';
+export * from './validate.js';
 export * from './history/index.js';

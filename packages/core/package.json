@@ -32,7 +32,8 @@
     "./execution": "./src/execution/index.ts",
     "./schema": "./src/schema/index.ts",
     "./units": "./src/units/index.ts",
-    "./history": "./src/history/index.ts"
+    "./history": "./src/history/index.ts",
+    "./validate": "./src/validate.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -71,17 +72,38 @@
       "./history": {
         "types": "./dist/history/index.d.ts",
         "import": "./dist/history/index.js"
+      },
+      "./validate": {
+        "types": "./dist/validate.d.ts",
+        "import": "./dist/validate.js"
       }
     },
     "typesVersions": {
       "*": {
-        "model": ["./dist/model/index.d.ts"],
-        "functions": ["./dist/functions/index.d.ts"],
-        "combiners": ["./dist/combiners/index.d.ts"],
-        "execution": ["./dist/execution/index.d.ts"],
-        "schema": ["./dist/schema/index.d.ts"],
-        "units": ["./dist/units/index.d.ts"],
-        "history": ["./dist/history/index.d.ts"]
+        "model": [
+          "./dist/model/index.d.ts"
+        ],
+        "functions": [
+          "./dist/functions/index.d.ts"
+        ],
+        "combiners": [
+          "./dist/combiners/index.d.ts"
+        ],
+        "execution": [
+          "./dist/execution/index.d.ts"
+        ],
+        "schema": [
+          "./dist/schema/index.d.ts"
+        ],
+        "units": [
+          "./dist/units/index.d.ts"
+        ],
+        "history": [
+          "./dist/history/index.d.ts"
+        ],
+        "validate": [
+          "./dist/validate.d.ts"
+        ]
       }
     }
   },
