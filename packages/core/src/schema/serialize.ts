@@ -33,6 +33,8 @@ const VALUE_NODE_KEY_ORDER: (keyof TramaValueNode)[] = [
   'position',
   'combiner',
   'isFocal',
+  'skin',
+  'displayMode',
   'description',
 ];
 
@@ -44,6 +46,7 @@ const CONSTANT_NODE_KEY_ORDER: (keyof TramaConstantNode)[] = [
   'constantKey',
   'position',
   'isFocal',
+  'displayMode',
   'description',
 ];
 
@@ -66,6 +69,7 @@ const LOGIC_GATE_NODE_KEY_ORDER: (keyof TramaLogicGateNode)[] = [
   'operator',
   'position',
   'isFocal',
+  'displayMode',
   'description',
 ];
 
@@ -113,6 +117,7 @@ const GENERATOR_NODE_KEY_ORDER: (keyof TramaGeneratorNode)[] = [
   'params',
   'position',
   'isFocal',
+  'displayMode',
   'description',
 ];
 

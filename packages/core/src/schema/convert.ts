@@ -73,6 +73,7 @@ function nodeToDoc(n: Node): TramaNode {
       isFocal: n.isFocal,
       description: n.description ?? null,
       skin: n.skin,
+      displayMode: n.displayMode,
     };
     return doc;
   }
@@ -86,6 +87,7 @@ function nodeToDoc(n: Node): TramaNode {
       position: n.position,
       isFocal: n.isFocal,
       description: n.description ?? null,
+      displayMode: n.displayMode,
     };
     return doc;
   }
@@ -112,6 +114,7 @@ function nodeToDoc(n: Node): TramaNode {
       position: n.position,
       isFocal: n.isFocal,
       description: n.description ?? null,
+      displayMode: n.displayMode,
     };
     return doc;
   }
@@ -139,6 +142,7 @@ function nodeToDoc(n: Node): TramaNode {
       position: n.position,
       isFocal: n.isFocal,
       description: n.description ?? null,
+      displayMode: n.displayMode,
     };
     return doc;
   }
@@ -215,6 +219,7 @@ export function documentToModel(doc: TramaDocument): Model {
         isFocal: n.isFocal,
         description: n.description ?? null,
         skin: n.skin,
+        displayMode: n.displayMode,
       };
       nodes[n.id] = node;
     } else if (n.kind === 'constant') {
@@ -227,6 +232,7 @@ export function documentToModel(doc: TramaDocument): Model {
         position: n.position,
         isFocal: n.isFocal,
         description: n.description ?? null,
+        displayMode: n.displayMode,
       };
       nodes[n.id] = node;
     } else if (n.kind === 'condition') {
@@ -251,6 +257,7 @@ export function documentToModel(doc: TramaDocument): Model {
         position: n.position,
         isFocal: n.isFocal,
         description: n.description ?? null,
+        displayMode: n.displayMode,
       };
       nodes[n.id] = node;
     } else if (n.kind === 'observe') {
@@ -276,6 +283,7 @@ export function documentToModel(doc: TramaDocument): Model {
         position: n.position,
         isFocal: n.isFocal,
         description: n.description ?? null,
+        displayMode: n.displayMode,
       };
       nodes[n.id] = node;
     } else if (n.kind === 'average') {
