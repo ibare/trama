@@ -13,6 +13,10 @@
     "dev:site": "pnpm --filter @trama-chain/website run dev",
     "build:site": "pnpm --filter @trama-chain/website run build",
     "lint": "pnpm -r run lint",
+    "release:check": "pnpm typecheck && pnpm test:run",
+    "release:patch": "pnpm release:check && node scripts/release.mjs patch",
+    "release:minor": "pnpm release:check && node scripts/release.mjs minor",
+    "release:major": "pnpm release:check && node scripts/release.mjs major",
     "postinstall": "pnpm --filter @trama-chain/tokens run build"
   },
   "devDependencies": {

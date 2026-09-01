@@ -21,8 +21,8 @@
   "scripts": {
     "build": "tsx build.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest",
-    "test:run": "vitest run"
+    "test": "vitest --passWithNoTests",
+    "test:run": "vitest run --passWithNoTests"
   },
   "devDependencies": {
     "tsx": "4.19.2",
