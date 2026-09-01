@@ -1,5 +1,6 @@
 import type { CombinerRegistry } from '../combiners/index.js';
 import type { ShapeRegistry } from '../functions/index.js';
+import { findInstantaneousCycle } from './cycle.js';
 import { TramaDocumentSchema, type TramaDocument } from './document.js';
 
 export class TramaParseError extends Error {
@@ -85,44 +86,10 @@ function validateAgainstRegistry(doc: TramaDocument, options: ParseOptions): voi
 }
 
 function validateNoInstantaneousCycle(doc: TramaDocument): void {
-  // lag=0 엣지만으로 DFS-based 사이클 검사
-  const adj = new Map<string, string[]>();
-  for (const n of doc.nodes) adj.set(n.id, []);
-  for (const e of doc.edges) {
-    if (e.lag !== 0) continue;
-    const list = adj.get(e.from);
-    if (!list) continue;
-    list.push(e.to);
-  }
-  const WHITE = 0, GRAY = 1, BLACK = 2;
-  const color = new Map<string, number>();
-  for (const n of doc.nodes) color.set(n.id, WHITE);
-  const stack: { node: string; iter: number; path: string[] }[] = [];
-  for (const start of doc.nodes.map((n) => n.id)) {
-    if (color.get(start) !== WHITE) continue;
-    stack.push({ node: start, iter: 0, path: [start] });
-    color.set(start, GRAY);
-    while (stack.length > 0) {
-      const top = stack[stack.length - 1]!;
-      const neighbors = adj.get(top.node) ?? [];
-      if (top.iter < neighbors.length) {
-        const next = neighbors[top.iter]!;
-        top.iter++;
-        const c = color.get(next);
-        if (c === GRAY) {
-          const cycleStart = top.path.indexOf(next);
-          const cyclePath = cycleStart >= 0 ? top.path.slice(cycleStart).concat(next) : [next];
-          throw new TramaParseError(
-            `instantaneous (lag=0) cycle detected: ${cyclePath.join(' → ')}`,
-          );
-        } else if (c === WHITE) {
-          color.set(next, GRAY);
-          stack.push({ node: next, iter: 0, path: [...top.path, next] });
-        }
-      } else {
-        color.set(top.node, BLACK);
-        stack.pop();
-      }
-    }
+  const cycle = findInstantaneousCycle(doc);
+  if (cycle) {
+    throw new TramaParseError(
+      `instantaneous (lag=0) cycle detected: ${cycle.join(' \u2192 ')}`,
+    );
   }
 }

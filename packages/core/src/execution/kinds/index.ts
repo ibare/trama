@@ -5,19 +5,28 @@ import {
   type PropagateContext,
 } from './context.js';
 import {
+  acceptsPortSpec,
   isIdentityShape,
+  isPortSpecCompatible,
   isSequencePortSpec,
   type OutputSlotSpec,
   type PortSpec,
   type ScalarPortSpec,
   type SequencePortSpec,
 } from './port-spec.js';
-import type { NodeKindDescriptor } from './descriptor.js';
+import type { NodeKeyRef, NodeKindDescriptor } from './descriptor.js';
 
 // C1 (kinds-split): 분리된 4 모듈의 심볼을 public surface 보존 위해 re-export.
 // 외부 (projector-web/embed) 가 `@trama-chain/core` 에서 보던 이름은 그대로 유효.
-export { FREE_FALLBACK, isIdentityShape, isSequencePortSpec };
+export {
+  FREE_FALLBACK,
+  acceptsPortSpec,
+  isIdentityShape,
+  isPortSpecCompatible,
+  isSequencePortSpec,
+};
 export type {
+  NodeKeyRef,
   NodeKindDescriptor,
   ObserveExtractionRuntime,
   OutputSlotSpec,
@@ -42,10 +51,12 @@ import {
   canBeFeedbackTarget,
   getOutputSlots,
   getOutputSlotAt,
+  getInitialValue,
   getInputAccepts,
   getInputPortType,
   getInputSlotCount,
   getOutputPortType,
+  getReferencedKeys,
 } from './queries.js';
 
 export {
@@ -55,10 +66,12 @@ export {
   canBeFeedbackTarget,
   getOutputSlots,
   getOutputSlotAt,
+  getInitialValue,
   getInputAccepts,
   getInputPortType,
   getInputSlotCount,
   getOutputPortType,
+  getReferencedKeys,
 };
 export type { NodeKindRegistry };
 

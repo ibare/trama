@@ -1,4 +1,4 @@
-import type { Model, Node, ValueKind } from '../../model/index.js';
+import type { Model, Node, Value, ValueKind } from '../../model/index.js';
 import type { ResolvedUnit, UnitCatalog } from '../../units/index.js';
 import { FREE_FALLBACK } from './context.js';
 import {
@@ -6,6 +6,7 @@ import {
   type OutputSlotSpec,
   type PortSpec,
 } from './port-spec.js';
+import type { NodeKeyRef } from './descriptor.js';
 import type { NodeKindRegistry } from './registry.js';
 // cyclic value import — `defaultNodeKindRegistry` 는 디스크립터 9 개를 register
 // 한 후 kinds.ts 가 평가 끝낼 때 완성. queries 함수의 default 인자 평가는
@@ -80,6 +81,32 @@ export function getInputAccepts(
   const desc = registry.forNode(node);
   if (!desc) return null;
   return desc.inputAccepts(node, model ? { model, registry } : undefined);
+}
+
+/**
+ * 노드가 참조하는 외부 레지스트리 키 목록. 미등록 종류는 빈 배열.
+ *
+ * 검증기가 종류별 필드(combiner·constantKey·skin·visualization) 를 직접 읽지 않고
+ * 이 목록만 순회하도록 하는 진입점.
+ */
+export function getReferencedKeys(
+  node: Node,
+  registry: NodeKindRegistry = defaultNodeKindRegistry,
+): readonly NodeKeyRef[] {
+  return registry.forNode(node)?.referencedKeys(node) ?? [];
+}
+
+/**
+ * 노드의 초기 Value. 초기값을 갖지 않는 종류(Observe·Generator·Expression) 는
+ * undefined — 이들은 전파 단계에서 값이 채워진다.
+ *
+ * 단위를 가진 종류(Value·Constant·Stock) 의 unitId 를 종류 분기 없이 얻는 경로이기도 하다.
+ */
+export function getInitialValue(
+  node: Node,
+  registry: NodeKindRegistry = defaultNodeKindRegistry,
+): Value | undefined {
+  return registry.forNode(node)?.initialValue(node);
 }
 
 /**

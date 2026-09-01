@@ -12,6 +12,10 @@ export const constantNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'c
   // 상수는 입력을 받지 않는다 — addEdge가 target=Constant 엣지를 거부.
   inputAccepts: () => null,
   inputSlotCount: () => 0,
+  referencedKeys: (node) =>
+    node.constantKey
+      ? [{ kind: 'constant', key: node.constantKey, field: 'constantKey' }]
+      : [],
   outputSlots: (node) => [{ index: 0, value: node.value.kind }],
   outputUnit: () => FREE_FALLBACK,
   // 상수는 incoming을 받지 않는다 — 초기값으로 결정되고 매 step 동일.

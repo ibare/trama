@@ -14,7 +14,7 @@ import {
 import { MissingCombinerError, MissingShapeError } from '../../errors.js';
 import { outputKey } from '../../state.js';
 import { FREE_FALLBACK, type PropagateContext } from '../context.js';
-import type { NodeKindDescriptor } from '../descriptor.js';
+import type { NodeKeyRef, NodeKindDescriptor } from '../descriptor.js';
 import {
   getBooleanNext,
   getNumericNext,
@@ -68,6 +68,20 @@ export const valueNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'valu
   inputAccepts: (node) => [{ value: node.initialValue.kind }],
   /** 다중 contribution — slotIndex 로 구분하지 않고 combiner 가 합친다. */
   inputSlotCount: () => null,
+  referencedKeys: (node) => {
+    const refs: NodeKeyRef[] = [
+      {
+        kind: 'combiner',
+        key: node.combiner,
+        field: 'combiner',
+        valueKind: node.initialValue.kind,
+      },
+    ];
+    if (node.skin) {
+      refs.push({ kind: 'skin', key: node.skin.kind, field: 'skin.kind' });
+    }
+    return refs;
+  },
   outputSlots: (node) => [{ index: 0, value: node.initialValue.kind }],
   outputUnit: (node, catalog) => {
     // 단위는 numeric Value 안에 종속 — boolean ValueNode는 단위 없음.

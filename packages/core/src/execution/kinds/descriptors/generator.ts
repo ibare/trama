@@ -54,6 +54,7 @@ export const generatorNodeDescriptor: NodeKindDescriptor<
    * 전부 게이트 판정에 쓰인다. 입력이 없으면 자유 발화.
    */
   inputSlotCount: () => null,
+  referencedKeys: () => [],
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

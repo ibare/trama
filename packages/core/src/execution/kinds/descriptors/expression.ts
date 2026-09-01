@@ -27,6 +27,7 @@ export const expressionNodeDescriptor: NodeKindDescriptor<
   inputAccepts: () => [{ value: 'numeric' }],
   /** 슬롯 인덱스 = variables 배열 인덱스. 식이 바뀌면 arity 도 따라 바뀐다. */
   inputSlotCount: (node) => node.variables.length,
+  referencedKeys: () => [],
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

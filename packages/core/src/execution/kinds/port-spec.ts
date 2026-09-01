@@ -38,6 +38,35 @@ export function isSequencePortSpec(spec: PortSpec): spec is SequencePortSpec {
   return spec.kind === 'sequence';
 }
 
+/**
+ * 두 PortSpec 이 호환되는지. 채널(scalar/sequence) 이 같고 알맹이 종류가 일치해야 한다.
+ *
+ * scalar 는 `value` 뿐 아니라 `meta` 까지 같아야 한다 — Generator 가 "boolean" 과
+ * "numeric(meta:boolean)" 두 spec 을 따로 advertise 하는 이유가 이 구분이다.
+ * sequence 와 scalar 사이의 자동 변환은 없다.
+ */
+export function isPortSpecCompatible(source: PortSpec, accept: PortSpec): boolean {
+  if (isSequencePortSpec(source) || isSequencePortSpec(accept)) {
+    return (
+      isSequencePortSpec(source) &&
+      isSequencePortSpec(accept) &&
+      source.element === accept.element
+    );
+  }
+  return source.value === accept.value && source.meta === accept.meta;
+}
+
+/**
+ * source 의 출력 spec 이 target 의 acceptsList 중 하나라도 만족하는지 (OR 매칭).
+ * acceptsList 가 비어 있으면 어떤 것도 받지 못한다는 뜻이다.
+ */
+export function acceptsPortSpec(
+  source: PortSpec,
+  accepts: readonly PortSpec[],
+): boolean {
+  return accepts.some((a) => isPortSpecCompatible(source, a));
+}
+
 /** 한 출력 슬롯의 명세. 디스크립터는 0..n-1 순서로 반환. */
 export type OutputSlotSpec = PortSpec & {
   index: number;

@@ -24,6 +24,7 @@ export const averageNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'av
   initialValidSlots: () => [],
   inputAccepts: () => [{ kind: 'sequence', element: 'numeric' }],
   inputSlotCount: () => 1,
+  referencedKeys: () => [],
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

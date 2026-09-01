@@ -1,4 +1,4 @@
-import type { Node, Value } from '../../model/index.js';
+import type { Node, Value, ValueKind } from '../../model/index.js';
 import type { OutputInterpolation } from '../../generators/index.js';
 import type { ResolvedUnit, UnitCatalog } from '../../units/index.js';
 import type {
@@ -6,6 +6,22 @@ import type {
   PropagateContext,
 } from './context.js';
 import type { OutputSlotSpec, PortSpec } from './port-spec.js';
+
+/**
+ * 노드가 참조하는 외부 레지스트리 키 하나.
+ *
+ * core 가 어휘를 소유하지 않는 키(skin·visualization 은 projector 레지스트리 소유) 도
+ * "무엇을 참조하는가" 라는 사실만은 디스크립터가 안다. 덕분에 검증기는 노드 종류를
+ * 몰라도 참조 무결성을 확인할 수 있고, 어휘의 소유권은 projector 에 남는다.
+ *
+ * `field` 는 진단이 가리킬 문서 경로 조각이다 (예: 'combiner', 'skin.kind').
+ */
+export type NodeKeyRef =
+  /** ValueNode 의 combiner. `valueKind` 를 동봉해 종류 불일치까지 한 자리에서 본다. */
+  | { kind: 'combiner'; key: string; field: string; valueKind: ValueKind }
+  | { kind: 'constant'; key: string; field: string }
+  | { kind: 'skin'; key: string; field: string }
+  | { kind: 'visualization'; key: string; field: string };
 
 /**
  * 노드 종류별 동작을 한 곳에 모은 디스크립터.
@@ -51,6 +67,15 @@ export interface NodeKindDescriptor<N extends Node = Node> {
    * node 를 읽어 계산한다.
    */
   inputSlotCount(node: N, ctx?: PortTypeContext): number | null;
+  /**
+   * 이 노드가 참조하는 외부 레지스트리 키 목록. 참조가 없으면 빈 배열.
+   *
+   * 검증기가 `node.kind` 로 분기해 종류별 필드(combiner·constantKey·skin·
+   * visualization) 를 읽는 대신 이 목록만 순회하도록 하기 위한 자리다. 필수 필드라
+   * 새 종류를 추가하면서 빠뜨리면 컴파일이 막힌다 — 검사에서 조용히 누락되는
+   * fail-open 을 구조적으로 없앤다.
+   */
+  referencedKeys(node: N): readonly NodeKeyRef[];
   /**
    * 이 노드의 출력 슬롯 명세. 인덱스 0..n-1 순서. 단출력 노드는 길이 1.
    * Condition 처럼 다출력은 [true 슬롯, false 슬롯] 형태로 P4 에서 정의된다.
