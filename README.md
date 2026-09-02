@@ -53,15 +53,21 @@ UI는 모델을 만드는 한 가지 표면일 뿐이다. 모든 모델은 마�
 
 | 패키지 | 역할 |
 |--------|------|
-| [`@trama-chain/core`](packages/core) | 모델·함수·실행·단위·스키마. React 비의존. |
-| [`@trama-chain/tokens`](packages/tokens) | JSON 토큰 → TS 상수 + 스코프 CSS (`[data-trama-root]`). 글로벌 `:root`에 절대 깔지 않음. |
+| [`@trama-chain/core`](packages/core) | 모델·함수·실행·단위·스키마·검증·명세. React 비의존. **발행** |
+| [`@trama-chain/layout`](packages/layout) | 노드 기하 계산과 그래프 자동 배치. React 비의존. **발행** |
+| [`@trama-chain/tokens`](packages/tokens) | JSON 토큰 → TS 상수 + 스코프 CSS (`[data-trama-root]`). 글로벌 `:root`에 절대 깔지 않음. **발행** |
 | [`@trama-chain/projector-web`](packages/projector-web) | 풀 캔버스 인터랙티브 편집기. |
 | [`@trama-chain/projector-static`](packages/projector-static) | 정적 읽기 전용 임베드 (NodeSnapshot 기반 zero-compute SVG). |
 | [`@trama-chain/host-tiptap`](packages/host-tiptap) | Tiptap 노드 확장 — `tramaBlock` fence를 NodeView로 마운트. |
-| [`@trama-chain/tiptap`](packages/host-tiptap-bundle) | 위 셋을 단일 ESM으로 묶은 파일 — 외부 호스트가 tarball로 소비. |
+| [`@trama-chain/tiptap`](packages/host-tiptap-bundle) | 위 셋을 단일 ESM으로 묶은 파일 — 외부 호스트가 tarball로 소비. **발행** |
+| [`@trama-chain/static-projector`](packages/projector-static-bundle) | 정적 뷰어 단일 ESM 번들. **발행** |
 | [`website`](website) | 공개 소개 사이트 (GitHub Pages). |
 
 토큰을 스코프된 CSS 변수로만 노출하는 이유: Trama가 들어가는 외부 페이지의 Tailwind·CSS와 충돌·간섭하지 않기 위함.
+
+브라우저가 아닌 환경(서버 워커·CLI·LLM 파이프라인)은 `core`와 `layout`만 있으면 된다 —
+문서를 읽고, 검증하고, 좌표를 채우고, 실행하는 데 React도 DOM도 필요하지 않다.
+[LLM 생성 파이프라인 문서](docs/LLM-PIPELINE.md) 참고.
 
 ## 현재 단계
 
