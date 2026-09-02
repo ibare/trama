@@ -19,8 +19,14 @@ if (!['patch', 'minor', 'major'].includes(bump)) {
   process.exit(1);
 }
 
-// 발행 순서 = 의존 순서. 두 번들은 core 를 인라인하므로 core 를 먼저 올린다.
-const PKGS = ['core', 'host-tiptap-bundle', 'projector-static-bundle'];
+// 발행 순서 = 의존 순서. layout 이 core·tokens 를 쓰고, 두 번들은 셋을 인라인한다.
+const PKGS = [
+  'tokens',
+  'core',
+  'layout',
+  'host-tiptap-bundle',
+  'projector-static-bundle',
+];
 const run = (cmd, cwd) => execSync(cmd, { stdio: 'inherit', cwd });
 
 // 1. 버전 동시 bump (개별 커밋/태그 없이)
@@ -38,4 +44,4 @@ for (const p of PKGS) run('pnpm publish --no-git-checks', `packages/${p}`);
 
 // 4. 커밋 + 태그 push
 run('git push --follow-tags');
-console.log(`\n✓ v${v} 발행 — @trama-chain/{core,tiptap,static-projector}`);
+console.log(`\n✓ v${v} 발행 — @trama-chain/{tokens,core,layout,tiptap,static-projector}`);

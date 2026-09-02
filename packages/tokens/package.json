@@ -1,8 +1,25 @@
 {
   "name": "@trama-chain/tokens",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.2",
   "type": "module",
+  "description": "Design tokens for Trama — scoped CSS custom properties under [data-trama-root].",
+  "license": "MIT",
+  "author": "ibare",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibare/trama-chain.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/ibare/trama-chain#readme",
+  "bugs": "https://github.com/ibare/trama-chain/issues",
+  "keywords": [
+    "trama",
+    "design-tokens",
+    "css-variables"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "./dist/tokens.js",
   "module": "./dist/tokens.js",
   "types": "./dist/tokens.d.ts",
@@ -16,13 +33,15 @@
   },
   "files": [
     "dist",
-    "src/tokens.json"
+    "src/tokens.json",
+    "README.md"
   ],
   "scripts": {
     "build": "tsx build.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest --passWithNoTests",
-    "test:run": "vitest run --passWithNoTests"
+    "test:run": "vitest run --passWithNoTests",
+    "prepublishOnly": "pnpm build"
   },
   "devDependencies": {
     "tsx": "4.19.2",
