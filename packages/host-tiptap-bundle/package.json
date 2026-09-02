@@ -40,7 +40,8 @@
     "build": "rollup -c rollup.config.mjs",
     "build:analyze": "VISUALIZE=1 rollup -c rollup.config.mjs",
     "typecheck": "tsc --noEmit",
-    "pack": "pnpm build && npm pack"
+    "pack": "pnpm build && npm pack",
+    "prepublishOnly": "pnpm build"
   },
   "peerDependencies": {
     "@tiptap/core": "^3.22.5",
