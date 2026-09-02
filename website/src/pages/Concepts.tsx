@@ -129,7 +129,13 @@ const items: ReadonlyArray<ConceptItem> = [
               <td>
                 <code>@trama-chain/core</code>
               </td>
-              <td>모델·함수·실행·단위·스키마. React 비의존.</td>
+              <td>모델·함수·실행·단위·스키마·검증. React 비의존.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>@trama-chain/layout</code>
+              </td>
+              <td>노드 기하 계산과 그래프 자동 배치. React 비의존.</td>
             </tr>
             <tr>
               <td>
@@ -159,13 +165,24 @@ const items: ReadonlyArray<ConceptItem> = [
               <td>
                 <code>@trama-chain/tiptap</code>
               </td>
-              <td>위 셋을 단일 ESM으로 묶은 산출물. 외부 호스트가 file: tarball로 소비.</td>
+              <td>위 셋을 단일 ESM으로 묶은 산출물. 외부 호스트는 이 패키지 하나만 의존한다.</td>
+            </tr>
+            <tr>
+              <td>
+                <code>@trama-chain/static-projector</code>
+              </td>
+              <td>정적 뷰어 단일 ESM 번들.</td>
             </tr>
           </tbody>
         </table>
         <p>
           토큰을 스코프된 CSS 변수로만 노출하는 이유: Trama가 들어가는 외부 페이지의 Tailwind·CSS와
           충돌·간섭하지 않기 위함.
+        </p>
+        <p>
+          브라우저가 아닌 환경에서도 같은 도메인 로직이 그대로 돈다. 서버 워커나 CLI 는{' '}
+          <code>core</code> 와 <code>layout</code> 만으로 문서를 읽고, 검증하고, 좌표를 채우고,
+          실행할 수 있다 — React 도 DOM 도 필요하지 않다.
         </p>
       </>
     ),

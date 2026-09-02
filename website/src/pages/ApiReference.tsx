@@ -4,21 +4,27 @@ interface PackageEntry {
   description: string;
   exports: ReadonlyArray<string>;
   peer?: ReadonlyArray<string>;
+  /** npm 에 발행되는 패키지. 나머지는 워크스페이스 내부용이다. */
+  published?: boolean;
 }
 
 const packages: ReadonlyArray<PackageEntry> = [
   {
     name: '@trama-chain/core',
-    role: '도메인 모델·실행·스키마',
+    role: '도메인 모델·실행·스키마·검증',
     description:
-      '모델 타입, 함수 카테고리 정의, 실행 엔진(timestep, feedback), 단위(unit) 시스템, 스키마(Zod) 검증, 마크다운 ↔ JSON 직렬화 / 파싱. React 비의존. 트라마의 모든 표면이 이 패키지 위에서 동작한다.',
+      '모델 타입, 함수 카테고리 정의, 실행 엔진(timestep, feedback), 단위(unit) 시스템, 스키마(Zod) 검증, 마크다운 ↔ JSON 직렬화 / 파싱. React 도 DOM 도 쓰지 않아 브라우저와 Node 양쪽에서 동작한다. 트라마의 모든 표면이 이 패키지 위에서 동작한다.',
     exports: [
       'createEmptyModel / addValueNode / connectEdge — 모델 조작',
       'modelToDocument / documentToModel — 모델 ↔ Document',
       'serializeTrama / parseTrama — Document ↔ JSON',
       'serializeTramaMarkdown / extractAndParseTramaFromMarkdown — 마크다운 펜스 round-trip',
+      'validateTrama / hasErrors / formatDiagnostics — 진단 목록 검증 (core/validate)',
+      'buildTramaSpec / SPEC_EXAMPLES — LLM 프롬프트용 문서 명세 (core/spec)',
+      'executeModel / captureSnapshot — 실행과 스냅샷 (core/execution)',
       'TramaParseError, TramaSchema (Zod)',
     ],
+    published: true,
   },
   {
     name: '@trama-chain/tokens',
@@ -26,6 +32,19 @@ const packages: ReadonlyArray<PackageEntry> = [
     description:
       'JSON으로 정의된 디자인 토큰을 TS 상수와 스코프된 CSS 변수로 빌드. 변수는 [data-trama-root] 셀렉터 안에서만 노출되어 외부 페이지의 Tailwind·전역 CSS와 충돌하지 않는다.',
     exports: ['tokens (TS 상수 트리)', 'tokens.css (스코프된 :root 셀렉터)'],
+    published: true,
+  },
+  {
+    name: '@trama-chain/layout',
+    role: '노드 기하·그래프 자동 배치',
+    description:
+      '노드 한 개의 크기·핀·소켓 위치를 계산해 편집기와 정적 뷰어가 같은 기하를 공유하게 한다. 좌표가 없는 문서에 배치를 채워 넣는 자동 배치도 여기 있다 — 흐름을 좌에서 우로 놓고, 같은 문서면 항상 같은 좌표가 나온다. React 비의존.',
+    exports: [
+      'getNodeLayout — 노드 한 개의 크기·핀·소켓',
+      'withAutoLayout — 문서의 빈 좌표를 채워 새 문서 반환',
+      'autoLayoutPositions — 노드 중심 좌표 Map',
+    ],
+    published: true,
   },
   {
     name: '@trama-chain/projector-web',
@@ -74,7 +93,7 @@ const packages: ReadonlyArray<PackageEntry> = [
     name: '@trama-chain/tiptap',
     role: '외부 호스트용 단일 ESM 번들',
     description:
-      'host-tiptap + projector-web + core + fizzex를 Rollup으로 단일 파일에 인라인. 외부 호스트가 file: tarball 하나로 통합할 수 있게 만든 배포 산출물.',
+      'host-tiptap + projector-web + core + fizzex를 Rollup으로 단일 파일에 인라인. 외부 호스트가 이 패키지 하나만 의존하면 되도록 만든 배포 산출물.',
     exports: ['(host-tiptap의 모든 공개 API와 동일한 표면)'],
     peer: [
       '@tiptap/core ^3.22.5',
@@ -82,6 +101,16 @@ const packages: ReadonlyArray<PackageEntry> = [
       'react ^19',
       'react-dom ^19',
     ],
+    published: true,
+  },
+  {
+    name: '@trama-chain/static-projector',
+    role: '정적 뷰어 단일 ESM 번들',
+    description:
+      'projector-static + core + layout + tokens 를 단일 파일에 인라인. 스냅샷이 담긴 문서를 계산 없이 SVG 로 그린다.',
+    exports: ['(projector-static의 모든 공개 API와 동일한 표면)'],
+    peer: ['react ^19'],
+    published: true,
   },
 ];
 
@@ -92,7 +121,8 @@ export default function ApiReference(): JSX.Element {
         <h1>API 레퍼런스</h1>
         <p>
           워크스페이스 패키지의 공개 표면 개요. 각 패키지의 자세한 시그니처는 GitHub의 소스(또는 빌드 후
-          <code> *.d.ts</code>)를 참고.
+          <code> *.d.ts</code>)를 참고. <strong>npm</strong> 표시가 붙은 것은 레지스트리에서 바로 받을 수
+          있고, 나머지는 워크스페이스 내부용이거나 번들에 인라인되어 나간다.
         </p>
       </header>
 
@@ -102,6 +132,7 @@ export default function ApiReference(): JSX.Element {
             <header>
               <h2>
                 <code>{pkg.name}</code>
+                {pkg.published && <span className="trama-api-npm">npm</span>}
               </h2>
               <span className="trama-api-role">{pkg.role}</span>
             </header>
@@ -172,6 +203,18 @@ export default function ApiReference(): JSX.Element {
           font-family: var(--trama-font-mono);
           background: transparent;
           padding: 0;
+        }
+        .trama-api-npm {
+          margin-left: 0.5rem;
+          font-family: var(--trama-font-mono);
+          font-size: 0.6875rem;
+          font-weight: 500;
+          letter-spacing: 0.04em;
+          color: var(--trama-fg-muted);
+          border: 1px solid var(--trama-border);
+          border-radius: 999px;
+          padding: 0.0625rem 0.4375rem;
+          vertical-align: 0.1em;
         }
         .trama-api-role {
           font-size: 0.8125rem;
