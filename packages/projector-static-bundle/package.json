@@ -1,6 +1,6 @@
 {
   "name": "@trama-chain/static-projector",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "description": "Static SVG viewer for Trama model snapshots. Zero-compute deterministic rendering — PDF, thumbnail, embed preview.",
   "license": "MIT",
