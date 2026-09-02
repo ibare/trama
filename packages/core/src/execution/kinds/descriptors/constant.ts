@@ -16,6 +16,8 @@ export const constantNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'c
     node.constantKey
       ? [{ kind: 'constant', key: node.constantKey, field: 'constantKey' }]
       : [],
+  docNote:
+    "A fixed value. Takes no input and supplies the same number every step.",
   outputSlots: (node) => [{ index: 0, value: node.value.kind }],
   outputUnit: () => FREE_FALLBACK,
   // 상수는 incoming을 받지 않는다 — 초기값으로 결정되고 매 step 동일.

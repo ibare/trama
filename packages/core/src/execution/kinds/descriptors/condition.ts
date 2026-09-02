@@ -50,6 +50,8 @@ export const conditionNodeDescriptor: NodeKindDescriptor<
   inputAccepts: () => [{ value: 'numeric' }],
   inputSlotCount: () => 1,
   referencedKeys: () => [],
+  docNote:
+    "A gate. When `value op threshold` holds it passes the input through unchanged, otherwise it emits nothing. It does not produce a boolean.",
   outputSlots: () => [
     { index: 0, value: 'numeric', meta: 'boolean', label: 'true', branching: true },
     { index: 1, value: 'numeric', meta: 'boolean', label: 'false', branching: true },

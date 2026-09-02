@@ -36,6 +36,8 @@ export const stockNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'stoc
   /** slot 0 inflow / slot 1 outflow. */
   inputSlotCount: () => 2,
   referencedKeys: () => [],
+  docNote:
+    "Accumulates arriving values. Slot 0 adds (inflow) and slot 1 subtracts (outflow); write both as positive amounts. Output slot 0 is the level, slot 1 is the amount spilled past capacity.",
   outputSlots: () => [
     { index: 0, value: 'numeric', label: 'level' },
     { index: 1, value: 'numeric', label: 'overflow' },

@@ -55,6 +55,8 @@ export const generatorNodeDescriptor: NodeKindDescriptor<
    */
   inputSlotCount: () => null,
   referencedKeys: () => [],
+  docNote:
+    "Produces values on its own with no upstream input. Its output carries no unit. Incoming edges, if any, act as a gate rather than data.",
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

@@ -76,6 +76,18 @@ export interface NodeKindDescriptor<N extends Node = Node> {
    * fail-open 을 구조적으로 없앤다.
    */
   referencedKeys(node: N): readonly NodeKeyRef[];
+
+  /**
+   * 이 종류가 무엇인지 한 문장으로. LLM 프롬프트용 명세(`core/spec`) 가 이 값을 모아
+   * 표를 만든다.
+   *
+   * 스키마가 *형식* 을 말한다면 이 문장은 *의미* 를 말한다. 되는 것보다 안 되는 것의
+   * 경계를 먼저 적는다 — Condition 이 boolean 을 만들지 않는다는 것, Stock 의 outflow
+   * 도 양수로 적는다는 것처럼 형식만 보고는 알 수 없는 것들이다.
+   *
+   * 영문이다. 명세가 프롬프트에 그대로 실리고 그쪽이 영문이라 섞지 않는다.
+   */
+  docNote: string;
   /**
    * 이 노드의 출력 슬롯 명세. 인덱스 0..n-1 순서. 단출력 노드는 길이 1.
    * Condition 처럼 다출력은 [true 슬롯, false 슬롯] 형태로 P4 에서 정의된다.

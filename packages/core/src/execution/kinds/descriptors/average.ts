@@ -25,6 +25,8 @@ export const averageNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'av
   inputAccepts: () => [{ kind: 'sequence', element: 'numeric' }],
   inputSlotCount: () => 1,
   referencedKeys: () => [],
+  docNote:
+    "Takes a sequence — the accumulation slot of an Observe node — and outputs its mean. It does not accept a plain scalar.",
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {

@@ -82,6 +82,8 @@ export const valueNodeDescriptor: NodeKindDescriptor<Extract<Node, { kind: 'valu
     }
     return refs;
   },
+  docNote:
+    "A signal with an initial value. Incoming contributions are merged by its `combiner`; the number of inputs is not fixed.",
   outputSlots: (node) => [{ index: 0, value: node.initialValue.kind }],
   outputUnit: (node, catalog) => {
     // 단위는 numeric Value 안에 종속 — boolean ValueNode는 단위 없음.

@@ -28,6 +28,8 @@ export const expressionNodeDescriptor: NodeKindDescriptor<
   /** 슬롯 인덱스 = variables 배열 인덱스. 식이 바뀌면 arity 도 따라 바뀐다. */
   inputSlotCount: (node) => node.variables.length,
   referencedKeys: () => [],
+  docNote:
+    "Evaluates a LaTeX formula. Every free variable and math constant is an input slot, and slot index equals the index in `variables` — math constants are not bound automatically, feed them from Constant nodes.",
   outputSlots: () => [{ index: 0, value: 'numeric' }],
   outputUnit: () => FREE_FALLBACK,
   propagate: (node, ctx) => {
