@@ -1,6 +1,6 @@
 {
   "name": "@trama-chain/core",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "type": "module",
   "description": "Trama model core — document schema, parsing, and deterministic execution. Framework-free, runs on Node.",
   "license": "MIT",
