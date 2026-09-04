@@ -161,6 +161,9 @@ function TramaEditorInner({
   }, [model, onChange, debounceMs]);
 
   const [editingQuestion, setEditingQuestion] = useState(false);
+  // 캔버스 위에 포인터가 있는지 — MiniPlayer 의 확장/축약 판단에만 쓰는 순수 뷰 상태라
+  // store 로 올리지 않고 여기서 들고 있는다.
+  const [pointerInside, setPointerInside] = useState(false);
 
   return (
     <div
@@ -169,6 +172,8 @@ function TramaEditorInner({
       data-trama-fullscreen={isFullscreen ? 'true' : undefined}
       ref={rootRef}
       style={!isFullscreen && height != null ? { height } : undefined}
+      onPointerEnter={() => setPointerInside(true)}
+      onPointerLeave={() => setPointerInside(false)}
     >
       {model.question != null && !editingQuestion ? (
         <div
@@ -210,7 +215,7 @@ function TramaEditorInner({
       {!isReadOnly && <FunctionPicker />}
       {!isReadOnly && <UnitInspectorLayer />}
       {!isReadOnly && <BooleanInspectorLayer />}
-      <MiniPlayer />
+      <MiniPlayer hovered={pointerInside} />
 
       {!isFullscreen && height != null && onHeightChange != null && !isReadOnly && (
         <CanvasResizeHandle

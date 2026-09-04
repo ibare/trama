@@ -1,26 +1,47 @@
-/* Mini player — 우상단 전역 컨트롤. 음악 미니 플레이어 결. */
+/* Mini player — 우상단 전역 컨트롤. 음악 미니 플레이어 결.
+   축약(is-collapsed)에는 재생 버튼 하나만 남아 글 옆에서 물러나고, 캔버스 hover ·
+   패널 포커스 · 풀스크린에서 전체 컨트롤로 펼쳐진다. 버튼마다 테두리를 두르지 않는 이유는
+   노드 카드와 시각 무게가 같아져 패널이 "노드 하나"로 읽히기 때문 — 채움은 hover 에서만. */
 [data-trama-root] .trama-mini-player {
     position: absolute;
     top: var(--spacing-canvas-margin);
     right: var(--spacing-canvas-margin);
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: var(--color-canvas-bg);
+    gap: 2px;
+    background: color-mix(in srgb, var(--color-canvas-bg) 82%, transparent);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--color-node-stroke-calm);
     border-radius: var(--spacing-radius-pill);
-    padding: 6px 10px;
+    padding: 4px 6px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     font-family: inherit;
+    transition:
+        opacity var(--motion-duration-fade-in) var(--motion-easing-fade-natural),
+        padding var(--motion-duration-fade-in) var(--motion-easing-fade-natural),
+        box-shadow var(--motion-duration-fade-in) var(--motion-easing-fade-natural);
+}
+
+/* 축약 — 재생 버튼 하나만 남은 캡슐. 본문 글과 경쟁하지 않도록 물러나 있다가,
+   커서가 캡슐에 닿으면 불투명도만 먼저 회복해 눌러도 되는 것임을 알린다. */
+[data-trama-root] .trama-mini-player.is-collapsed {
+    gap: 0;
+    padding: 4px;
+    opacity: 0.45;
+    box-shadow: none;
+}
+
+[data-trama-root] .trama-mini-player.is-collapsed:hover {
+    opacity: 1;
 }
 
 [data-trama-root] .trama-mini-player-button {
     appearance: none;
-    background: var(--color-node-fill-calm);
-    border: 1px solid var(--color-node-stroke-calm);
+    background: transparent;
+    border: none;
     border-radius: 50%;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -34,7 +55,7 @@
 }
 
 [data-trama-root] .trama-mini-player-button:hover {
-    background: var(--color-node-fill-focal);
+    background: var(--color-node-fill-calm);
 }
 
 [data-trama-root] .trama-mini-player-time {
@@ -42,16 +63,14 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 28px;
-    border: 1px solid var(--color-node-stroke-calm);
-    border-radius: var(--spacing-radius-pill);
-    padding: 0 12px;
+    height: 24px;
+    padding: 0 6px;
     font-family: inherit;
-    font-size: var(--typography-text-picker-label);
+    font-size: var(--typography-text-hint);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     color: var(--color-node-text-primary);
-    min-width: 6ch;
+    min-width: 5ch;
     text-align: center;
 }
 
@@ -61,23 +80,24 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 28px;
+    height: 24px;
     background: transparent;
-    border: 1px solid var(--color-node-stroke-calm);
+    border: none;
     border-radius: var(--spacing-radius-pill);
-    padding: 0 12px;
+    padding: 0 6px;
     font-family: inherit;
-    font-size: var(--typography-text-picker-label);
+    font-size: var(--typography-text-hint);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    color: var(--color-node-text-primary);
+    color: var(--color-node-text-low);
     transition: background var(--motion-duration-fade-in)
         var(--motion-easing-fade-natural);
 }
 
 [data-trama-root] .trama-mini-player-speed-trigger:hover {
     background: var(--color-node-fill-calm);
+    color: var(--color-node-text-primary);
 }
 
 [data-trama-root] .trama-mini-player-fps-chip {
@@ -85,18 +105,41 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    height: 28px;
-    border: 1px solid var(--color-node-stroke-calm);
-    border-radius: var(--spacing-radius-pill);
-    padding: 0 10px;
+    height: 24px;
+    padding: 0 6px;
     font-family: inherit;
-    font-size: var(--typography-text-picker-label);
+    font-size: var(--typography-text-hint);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     color: var(--color-node-text-low);
-    min-width: 6ch;
+    min-width: 5ch;
     text-align: center;
     user-select: none;
+}
+
+/* 터치 — hover 가 없어 축약 캡슐 탭이 유일한 확장 경로다. 탭 대상이 되는 만큼
+   버튼을 키우고, 캡슐도 눌러야 할 것으로 보이도록 조금 더 진하게 둔다. */
+@media (pointer: coarse) {
+    [data-trama-root] .trama-mini-player {
+        gap: 4px;
+        padding: 6px 8px;
+    }
+
+    [data-trama-root] .trama-mini-player.is-collapsed {
+        padding: 6px;
+        opacity: 0.6;
+    }
+
+    [data-trama-root] .trama-mini-player-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    [data-trama-root] .trama-mini-player-time,
+    [data-trama-root] .trama-mini-player-speed-trigger,
+    [data-trama-root] .trama-mini-player-fps-chip {
+        height: 30px;
+    }
 }
 
 /* Question header */
