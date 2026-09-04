@@ -18,6 +18,16 @@ import { applyAction, actionSeqArbitrary } from '../helpers/property-actions.js'
  * fast-check 가 invariant 위반 발견 시 자동 shrink — 최소 reproducer 액션 시퀀스로
  * 줄여 fail 리포트. 그 시퀀스를 그대로 L1/L2 시나리오로 박제하면 회귀 보호.
  */
+/**
+ * property 실행 시드. 고정하지 않으면 실행마다 다른 시퀀스가 나와, 깨졌을 때 그대로
+ * 재현할 수가 없다 ([[C6-testing]] — 테스트는 결정론적이어야 한다).
+ *
+ * 대신 랜덤 탐색으로 새 케이스를 사냥하는 성질은 사라진다. 탐색이 필요하면 이 값을
+ * 일시적으로 바꿔 돌리고, 그때 깨진 시퀀스는 L1/L2 시나리오로 박제한다 — 시드를
+ * 갈아 끼워 초록을 만드는 용도로 쓰지 않는다.
+ */
+const PROPERTY_SEED = 20260904;
+
 describe('L3 무작위 액션 시퀀스 (fast-check)', () => {
   // ───────────────────────────────────────────────────────────────
   // property 1 — 구조적 invariant
@@ -40,6 +50,7 @@ describe('L3 무작위 액션 시퀀스 (fast-check)', () => {
       {
         // dev/CI 환경 모두에서 적당히 — 1000 정도면 트리 covered.
         numRuns: 200,
+        seed: PROPERTY_SEED,
       },
     );
   });
@@ -76,7 +87,7 @@ describe('L3 무작위 액션 시퀀스 (fast-check)', () => {
         const b = run();
         expect(a).toBe(b);
       }),
-      { numRuns: 100 },
+      { numRuns: 100, seed: PROPERTY_SEED },
     );
   });
 
@@ -116,7 +127,7 @@ describe('L3 무작위 액션 시퀀스 (fast-check)', () => {
           env.dispose();
         }
       }),
-      { numRuns: 50 },
+      { numRuns: 50, seed: PROPERTY_SEED },
     );
   });
 
@@ -141,7 +152,7 @@ describe('L3 무작위 액션 시퀀스 (fast-check)', () => {
           env.dispose();
         }
       }),
-      { numRuns: 50 },
+      { numRuns: 50, seed: PROPERTY_SEED },
     );
   });
 });
