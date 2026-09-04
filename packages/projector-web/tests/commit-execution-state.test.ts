@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ExecutionState } from '@trama-chain/core';
 import { numericValue } from '@trama-chain/core';
 import { commitExecutionState } from '../src/store/execution-commit.js';
@@ -95,5 +95,66 @@ describe('commitExecutionState', () => {
     for (const k of Object.keys(snapshot) as Array<keyof ExecutionState>) {
       expect(prev[k]).toBe(snapshot[k]);
     }
+  });
+
+  // ── valid ↔ pending 상호 배타 (core ExecutionState 규약) ──────────────
+  //
+  // 한 슬롯이 두 집합에 동시에 들어가면 다운스트림이 같은 슬롯을 "값 있음" 과
+  // "첫 신호 미도착" 으로 동시에 읽는다. commitExecutionState 가 결합 시점에
+  // 정리하고, 정리했다는 사실을 경고로 남긴다.
+  describe('valid ↔ pending 상호 배타', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('겹침이 없으면 두 집합의 참조를 그대로 둔다', () => {
+      const prev = makeFullState();
+      const validOutputs = new Set(['n1:0', 'n3:0']);
+      const next = commitExecutionState(prev, { validOutputs });
+      expect(next.validOutputs).toBe(validOutputs);
+      expect(next.pendingOutputs).toBe(prev.pendingOutputs);
+    });
+
+    it('이번에 valid 가 붙은 슬롯 — pending 에서 뺀다', () => {
+      const prev = makeFullState(); // pending: n2:0
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const next = commitExecutionState(prev, {
+        validOutputs: new Set(['n1:0', 'n2:0']),
+      });
+
+      expect(next.validOutputs.has('n2:0')).toBe(true);
+      expect(next.pendingOutputs.has('n2:0')).toBe(false);
+      expect(warn).toHaveBeenCalledOnce();
+    });
+
+    it('이번에 pending 이 붙은 슬롯 — valid 에서 뺀다', () => {
+      const prev = makeFullState(); // valid: n1:0
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const next = commitExecutionState(prev, {
+        pendingOutputs: new Set(['n1:0']),
+      });
+
+      expect(next.pendingOutputs.has('n1:0')).toBe(true);
+      expect(next.validOutputs.has('n1:0')).toBe(false);
+      expect(warn).toHaveBeenCalledOnce();
+    });
+
+    it('두 집합을 건드리지 않는 partial 은 검사도 하지 않는다', () => {
+      // prev 가 이미 어긋나 있어도 관여하지 않는다 — 이 커밋의 책임이 아니다.
+      const prev: ExecutionState = {
+        ...makeFullState(),
+        validOutputs: new Set(['n9:0']),
+        pendingOutputs: new Set(['n9:0']),
+      };
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      const next = commitExecutionState(prev, { simulationTimeMs: 7 });
+
+      expect(next.validOutputs).toBe(prev.validOutputs);
+      expect(next.pendingOutputs).toBe(prev.pendingOutputs);
+      expect(warn).not.toHaveBeenCalled();
+    });
   });
 });
