@@ -1,6 +1,6 @@
 {
   "name": "@trama-chain/tokens",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Design tokens for Trama — scoped CSS custom properties under [data-trama-root].",
   "license": "MIT",
