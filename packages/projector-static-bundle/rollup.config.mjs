@@ -43,12 +43,15 @@ const external = [
  *
  * - @trama-chain/projector-static: 정적 렌더러. 별도 chunk.
  * - @trama-chain/core + @trama-chain/layout: 모델·레이아웃 계산. 함께 trama-core 청크.
- * - tokens 는 projector-static의 styles.css가 @import로만 끌어쓰는 CSS 토큰이라
- *   JS 사이드 의존이 거의 없어 projector-static 청크에 합쳐 순환을 끊는다.
+ * - tokens 는 CSS 토큰이면서 JS 로도 소비된다(layout/box.ts 등). trama-core 에
+ *   함께 둔다 — 아래 manualChunks 주석 참고.
  */
 function manualChunks(id) {
   if (/\/packages\/projector-static\//.test(id)) return 'projector-static';
-  if (/\/packages\/tokens\//.test(id)) return 'projector-static';
+  // tokens 는 layout(box.ts) 이 JS 로 import 한다. 소비처인 projector-static 쪽에
+  // 두면 trama-core → projector-static 역방향 간선이 생겨 두 청크가 순환한다.
+  // 의존 방향을 따라 trama-core 에 함께 둔다.
+  if (/\/packages\/tokens\//.test(id)) return 'trama-core';
   if (/\/packages\/layout\//.test(id)) return 'trama-core';
   if (/\/packages\/core\//.test(id)) return 'trama-core';
   return undefined;

@@ -55,12 +55,17 @@ const external = [
  */
 function manualChunks(id) {
   if (/\/packages\/projector-web\//.test(id)) return 'projector-web';
-  // tokens는 projector-web의 styles.css가 @import로만 끌어쓰는 CSS 토큰이다.
-  // JS 사이드 의존이 거의 없어 projector-web 청크에 합쳐 runtime ↔ projector-web
-  // 순환을 끊는다.
+  // tokens 는 CSS 토큰이면서 JS 로도 소비된다(layout/box.ts 등). 이 번들에서
+  // tokens 의 JS 소비자는 전부 projector-web 청크에 모이고 trama-core(core 단독)
+  // 는 tokens 를 쓰지 않으므로, 여기 두면 간선이 한 방향으로만 남는다.
   if (/\/packages\/tokens\//.test(id)) return 'projector-web';
   if (/\/packages\/core\//.test(id)) return 'trama-core';
   if (/\/packages\/host-tiptap\//.test(id)) return 'runtime';
+  // style-inject 는 postcss 플러그인이 끼워 넣는 CSS 주입 헬퍼다. 배치를 맡겨 두면
+  // runtime 청크로 흡수되는데, projector-web 이 최상위에서 styleInject(css) 를
+  // 즉시 호출하므로 projector-web → runtime 간선이 생겨 순환한다. 호출자 쪽에
+  // 고정해 방향을 runtime → projector-web 한쪽으로만 둔다.
+  if (/\/node_modules\/style-inject\//.test(id)) return 'projector-web';
   return undefined;
 }
 
