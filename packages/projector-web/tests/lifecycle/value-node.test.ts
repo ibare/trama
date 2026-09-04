@@ -399,4 +399,38 @@ describe('L1 ValueNode 라이프사이클', () => {
 
     assertStructuralInvariants(env.modelStore);
   });
+
+  // L3 property 테스트(seed 22)가 찾아낸 반례를 결정론 시나리오로 박제한 것.
+  // 시퀀스: Stock 추가 → boolean ValueNode 추가 → Stock→ValueNode 엣지 →
+  // 그 ValueNode 를 scrub. 엣지가 붙어 pending 이 된 슬롯에 scrub 이 valid 를
+  // 더하면서 pending 을 남겨 두 집합에 동시에 존재했다.
+  it('입력 엣지로 pending 이 된 슬롯을 scrub — valid ∩ pending = ∅ 유지', () => {
+    env = createTestModelStore({ paused: true });
+    const tank = env.modelStore.getState().addStockNode({ label: '탱크' });
+    const flag = env.modelStore.getState().addNode({
+      label: '플래그',
+      unitId: 'bool',
+      initialValue: booleanValue(false),
+    });
+    if (!tank || !flag) throw new Error('add 실패');
+
+    env.modelStore.getState().addEdge({
+      from: tank.id,
+      to: flag.id,
+      shape: { kind: 'none', params: {} },
+    });
+
+    const key = outputKey(flag.id, 0);
+    // 전제 — 엣지가 붙은 시점에 이 슬롯은 pending. 전제가 깨지면 이 회귀
+    // 테스트가 원래 잡으려던 상황을 더 이상 재현하지 못하므로 함께 고정한다.
+    expect(env.modelStore.getState().executionState.pendingOutputs.has(key)).toBe(true);
+
+    env.modelStore.getState().scrubInitialValue(flag.id, false);
+
+    const exec = env.modelStore.getState().executionState;
+    expect(exec.validOutputs.has(key)).toBe(true);
+    expect(exec.pendingOutputs.has(key)).toBe(false);
+
+    assertStructuralInvariants(env.modelStore);
+  });
 });

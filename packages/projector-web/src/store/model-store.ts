@@ -539,13 +539,23 @@ export function createModelStore({
           ...s.executionState.values,
           [id]: nextValueRecord,
         };
+        const key = outputKey(id, 0);
         const nextValid = new Set(s.executionState.validOutputs);
-        nextValid.add(outputKey(id, 0));
+        nextValid.add(key);
+        // valid ↔ pending 은 상호 배타 (core ExecutionState 규약). pending 은
+        // "토폴로지 정상, 첫 신호 미도착" 인데 박제로 값이 생긴 슬롯은 더 이상
+        // 그 상태가 아니다. 빼 주지 않으면 한 슬롯이 두 집합에 동시에 남는다.
+        let nextPending = s.executionState.pendingOutputs;
+        if (nextPending.has(key)) {
+          nextPending = new Set(nextPending);
+          nextPending.delete(key);
+        }
         return {
           model: after,
           executionState: commitExecutionState(s.executionState, {
             values: nextValues,
             validOutputs: nextValid,
+            pendingOutputs: nextPending,
           }),
         };
       });
