@@ -36,7 +36,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "rollup -c rollup.config.mjs",
+    "build": "rm -rf dist && rollup -c rollup.config.mjs",
     "build:analyze": "VISUALIZE=1 rollup -c rollup.config.mjs",
     "typecheck": "tsc --noEmit",
     "pack": "pnpm build && npm pack",
