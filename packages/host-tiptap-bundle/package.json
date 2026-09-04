@@ -1,6 +1,6 @@
 {
   "name": "@trama-chain/tiptap",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Tiptap NodeView for Trama — embed an interactive node-graph model editor inside your document.",
   "license": "MIT",

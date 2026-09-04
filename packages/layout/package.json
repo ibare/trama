@@ -1,6 +1,6 @@
 {
   "name": "@trama-chain/layout",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "Deterministic node geometry and automatic graph layout for Trama models.",
   "license": "MIT",
