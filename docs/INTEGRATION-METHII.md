@@ -1,9 +1,9 @@
 # 메티 ↔ trama 통합 요청서
 
 **대상**: 메티(Methii) 측 호스트 작업자  
-**작성**: trama 측 (@trama-chain/tiptap 0.1.0 산출 직후)  
-**산출물**: `packages/host-tiptap-bundle/trama-chain-tiptap-0.1.0.tgz` (2.1MB, sourcemap 포함)  
-**SHA256**: `2f7cf87b72832d64d194defac47c243ea7fcb495e2ddfc5eedeccd4fb1b7e66d`
+**작성**: trama 측  
+**산출물**: `packages/host-tiptap-bundle/trama-chain-tiptap-X.Y.Z.tgz`
+(`pnpm --filter @trama-chain/tiptap run pack` 산출. SHA256 은 10절대로 전달분마다 함께 보낸다)
 
 > 이 문서가 정의하는 작업은 **메티 저장소에서 메티 팀이 수행**한다. trama 측은
 > 패키지 산출과 본 요청서까지만 책임진다.
@@ -12,13 +12,15 @@
 
 ## 1. 무엇이 들어 있나
 
-`@trama-chain/tiptap`은 다음을 단일 ESM 파일로 인라인한 Tiptap 확장 번들이다.
+`@trama-chain/tiptap`은 다음 trama 패키지를 단일 ESM 번들로 인라인한 Tiptap 확장이다.
 
 - `@trama-chain/host-tiptap` — Tiptap NodeView 어댑터, 마크다운 펜스 유틸
 - `@trama-chain/projector-web` — TramaEditor (React, 캔버스, 노드, 사이드패널 일체)
 - `@trama-chain/core` — 모델/직렬화
 - `@trama-chain/tokens` — CSS 변수 (postcss로 styles.css에 인라인됨)
-- `fizzex` — 식 평가 엔진
+
+`fizzex`(식 평가 엔진)는 React·Tiptap 과 마찬가지로 **인라인되지 않고 external** 이다.
+메티가 단일 인스턴스를 제공해야 한다 — 2절 참고.
 
 번들 import 시점에 projector-web의 `styles.css`(트라마 디자인 토큰 포함)가
 `<style>` 1회 자동 주입된다. 셀렉터 전부 `.trama-*` / `[data-trama-*]` 프리픽스로
@@ -30,32 +32,30 @@
 package/
 ├─ package.json
 └─ dist/
-   ├─ tiptap.js          # entry, 약 0.5 KB (re-export)
+   ├─ tiptap.js          # entry (re-export)
    ├─ tiptap.js.map
    ├─ tiptap.d.ts        # 타입 단일 파일
    └─ chunks/
-      ├─ fizzex-*.js                 # 3.5 MB (식 평가)
-      ├─ projector-web-*.js          # 0.5 MB
-      ├─ trama-core-*.js             # 0.2 MB
-      └─ runtime-*.js                # 5 KB (host-tiptap)
+      ├─ projector-web-*.js
+      ├─ trama-core-*.js
+      └─ runtime-*.js    # host-tiptap
 ```
 
-크기는 압축 전 raw 기준. 메티 빌드 시 esbuild/rollup의 production 모드에서 dead-code
-제거 + gzip 통과하면 fizzex가 절반 이하로 떨어진다.
+청크 크기는 빌드마다 달라지므로 여기 적지 않는다. 확인이 필요하면 trama 측에서
+`VISUALIZE=1 pnpm build` 로 treemap 을 뽑는다.
 
 ---
 
 ## 2. peer 의존성 (메티 측에서 만족해야 함)
 
-```json
-"@tiptap/core": "^2.6.0 || ^3.0.0",
-"@tiptap/pm":   "^2.6.0 || ^3.0.0",
-"react":        "^18.3.0 || ^19.0.0",
-"react-dom":    "^18.3.0 || ^19.0.0"
-```
+대상: `@tiptap/core`, `@tiptap/pm`, `react`, `react-dom`, `fizzex`.
 
-메티 호스트의 React/Tiptap 인스턴스를 **단일** 공유한다 (별도 인스턴스를 끌어들이지
-않음). 따라서 메티 측 버전이 위 범위 안에 있는지만 확인하면 된다.
+요구 범위의 단일 출처는 `packages/host-tiptap-bundle/package.json` 의
+`peerDependencies` 다. 버전은 릴리스마다 바뀌므로 값을 이 문서에 옮겨 적지 않는다 —
+전달받은 tarball 의 `package.json` 을 직접 확인한다.
+
+메티 호스트의 React/Tiptap/fizzex 인스턴스를 **단일** 공유한다 (별도 인스턴스를
+끌어들이지 않음). 따라서 메티 측 버전이 해당 범위 안에 있는지만 확인하면 된다.
 
 ---
 
@@ -66,14 +66,14 @@ package/
 ```jsonc
 {
   "dependencies": {
-    "@trama-chain/tiptap": "file:../../vendor/trama-chain-tiptap-0.1.0.tgz"
+    "@trama-chain/tiptap": "file:../../vendor/trama-chain-tiptap-X.Y.Z.tgz"
   }
 }
 ```
 
 작업 순서:
 
-1. trama가 보낸 `trama-chain-tiptap-0.1.0.tgz`를 메티 저장소의 `vendor/` 디렉토리에
+1. trama가 보낸 `trama-chain-tiptap-X.Y.Z.tgz`를 메티 저장소의 `vendor/` 디렉토리에
    복사
 2. `apps/web/package.json` 의 dependencies에 위 라인 추가
 3. `pnpm install`
@@ -234,9 +234,6 @@ trama 측은 `apps/web/src/routes/TiptapSandboxRoute.tsx`에서 같은 형질을
 
 ## 9. 알려진 제약 / 향후
 
-- **fizzex 청크 크기**: 3.5MB (압축 전). 식 평가 엔진. 메티의 production 빌드 gzip
-  통과 후 사이즈 회귀 확인 권장. trama 측에서 `VISUALIZE=1 pnpm build`로
-  treemap 분석 가능.
 - **단일 호스트 React 인스턴스 가정**: peer로 잡혀 있어 메티가 React를 두 번
   번들하지 않는 한 문제 없음. 다중 인스턴스가 의심되면 `react.useId`
   warning을 확인.
@@ -261,8 +258,8 @@ trama 측에서 새 버전을 만들면:
 
 | # | 위치 | 변경 |
 |---|------|------|
-| 1 | `vendor/trama-chain-tiptap-0.1.0.tgz` | 파일 배치 |
-| 2 | `apps/web/package.json` dependencies | `"@trama-chain/tiptap": "file:../../vendor/trama-chain-tiptap-0.1.0.tgz"` |
+| 1 | `vendor/trama-chain-tiptap-X.Y.Z.tgz` | 파일 배치 |
+| 2 | `apps/web/package.json` dependencies | `"@trama-chain/tiptap": "file:../../vendor/trama-chain-tiptap-X.Y.Z.tgz"` |
 | 3 | Tiptap extension-registry | `TramaExtension` 등록 |
 | 4 | `packages/methii-markdown` `buildFenceNode` | `lang === 'trama'` 분기 추가 |
 | 5 | prose-to-markdown 직렬화기 | `tramaBlock` 노드 → `tramaNodeToMarkdown(node.textContent)` |

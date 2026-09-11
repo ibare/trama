@@ -9,9 +9,10 @@ import {
 import {
   astToLatex,
   createStateFromLatex,
-  EditorView as FizzexEditor,
   type EditorState as FizzexEditorState,
 } from 'fizzex';
+// fizzex 0.6.0 부터 루트는 프레임워크 중립이다 — React 컴포넌트는 fizzex/react 로만 나간다.
+import { EditorView as FizzexEditor } from 'fizzex/react';
 import { useTrama } from '../store/index.js';
 import {
   useFizzexRenderer,

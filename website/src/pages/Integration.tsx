@@ -181,7 +181,8 @@ export default function Integration(): JSX.Element {
         <p>
           <code>@trama-chain/tiptap</code>은 Tiptap 호스트가 단일 ESM 의존만으로 trama
           노드를 마운트할 수 있게 한다. peer는 <code>@tiptap/core</code>,{' '}
-          <code>@tiptap/pm</code>, <code>react</code>, <code>react-dom</code> 넷.
+          <code>@tiptap/pm</code>, <code>react</code>, <code>react-dom</code>,{' '}
+          <code>fizzex</code> 다섯.
         </p>
       </header>
 
@@ -189,8 +190,8 @@ export default function Integration(): JSX.Element {
         <h2>1. 설치</h2>
         <pre className="trama-code">{SNIPPET_INSTALL}</pre>
         <p className="trama-note">
-          호스트의 react·react-dom·@tiptap이 peer 범위와 맞는지 확인. trama는 React 19.x와
-          Tiptap 3.x에 정렬되어 있다.
+          호스트의 react·react-dom·@tiptap·fizzex가 peer 범위와 맞는지 확인. trama는
+          React 19.x와 Tiptap 3.x, fizzex 0.6.x에 정렬되어 있다.
         </p>
       </section>
 

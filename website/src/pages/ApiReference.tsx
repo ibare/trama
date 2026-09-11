@@ -56,7 +56,7 @@ const packages: ReadonlyArray<PackageEntry> = [
       'shapeRegistry / combinerRegistry — 등록된 함수·결합기 카탈로그',
       'useTrama — TramaEditor Provider 안에서 인스턴스별 store에 접근',
     ],
-    peer: ['react ^19', 'react-dom ^19'],
+    peer: ['react ^19', 'react-dom ^19', 'fizzex ^0.6.0'],
   },
   {
     name: '@trama-chain/projector-static',
@@ -93,13 +93,14 @@ const packages: ReadonlyArray<PackageEntry> = [
     name: '@trama-chain/tiptap',
     role: '외부 호스트용 단일 ESM 번들',
     description:
-      'host-tiptap + projector-web + core + fizzex를 Rollup으로 단일 파일에 인라인. 외부 호스트가 이 패키지 하나만 의존하면 되도록 만든 배포 산출물.',
+      'host-tiptap + projector-web + core를 Rollup으로 단일 파일에 인라인. 외부 호스트가 trama 패키지를 이것 하나만 의존하면 되도록 만든 배포 산출물. fizzex 는 React·Tiptap 과 함께 external 이라 호스트가 제공한다.',
     exports: ['(host-tiptap의 모든 공개 API와 동일한 표면)'],
     peer: [
       '@tiptap/core ^3.22.5',
       '@tiptap/pm ^3.22.5',
       'react ^19',
       'react-dom ^19',
+      'fizzex ^0.6.0',
     ],
     published: true,
   },

@@ -30,7 +30,7 @@
                   @trama-chain/host-tiptap ─────────────┘
                           │
                           ▼
-                  @trama-chain/tiptap    (Rollup ESM external react/tiptap)
+                  @trama-chain/tiptap    (Rollup ESM external react/tiptap/fizzex)
 
       @trama-chain/layout — projector-web/static 공용 NodeLayout 계산
       @trama-chain/ui-primitives — `src/` 는 존재하지만 비어 있음 (현재 미사용)
@@ -48,7 +48,7 @@
 | `projector-static` | NodeSnapshot 기반 zero-compute 정적 SVG (9 종 NodeKind 모두 지원, 인터랙션 없음) | core, tokens, layout 만 의존. projector-web 비의존 |
 | `layout` | NodeLayout 계산 (panel/pin/socket 좌표). React 비의존 | core, tokens 만 의존 |
 | `host-tiptap` | Tiptap 노드 + DOM 기반 NodeView 어댑터. projector-web 마운트 | Tiptap·React 19 peerDep |
-| `@trama-chain/tiptap` | Rollup ESM 단일 번들 + 토큰 CSS head 주입 | external: tiptap, react, react-dom |
+| `@trama-chain/tiptap` | Rollup ESM 단일 번들 + 토큰 CSS head 주입 | external: tiptap, react, react-dom, fizzex |
 | `ui-primitives` | (예약. 현재 빈 디렉터리) | — |
 
 규칙 강제: `rules/concerns/C1-projector-separation.md` 의 트리거가 `packages/core/**` 와 `react/zustand/@radix-ui/*` import 를 동시에 감지한다 (`rules/INDEX.yaml:20-29`).
@@ -297,8 +297,8 @@ projector-web 의 `TramaEditor` 는 controlled `value` prop + `readOnly` prop �
 
 ## 6. Host-Tiptap-Bundle (`packages/@trama-chain/tiptap/rollup.config.mjs`)
 
-- Rollup ESM 번들. external: `@tiptap/core`, `@tiptap/pm`, `react`, `react-dom`. → 호스트가 단일 React/Tiptap 인스턴스를 보장.
-- Manual chunks: `fizzex` / `projector-web` (+ tokens CSS) / `trama-core` / `runtime` (host-tiptap).
+- Rollup ESM 번들. external: `@tiptap/core`, `@tiptap/pm`, `react`, `react-dom`, `fizzex`. → 호스트가 단일 React/Tiptap/fizzex 인스턴스를 보장.
+- Manual chunks: `projector-web` (+ tokens CSS) / `trama-core` / `runtime` (host-tiptap). fizzex 는 external 이라 청크가 생기지 않는다.
 - CSS 주입: `projector-web/styles.css` → `@trama-chain/tokens/css` import → postcss-import 플랫화 → 번들 import 시점에 `<head>` 주입. `[data-trama-root]` 스코프 유지.
 - 산출물: `tiptap.js` + chunk 트리 + `tiptap.d.ts`. tarball 로 배포.
 
@@ -372,7 +372,7 @@ projector-web 의 `TramaEditor` 는 controlled `value` prop + `readOnly` prop �
 ### 9.8 호스트 격리
 
 - `[data-trama-root]` 스코프 CSS — 호스트 페이지에 변수 누출 없음.
-- @trama-chain/tiptap 의 external react/tiptap — 호스트 단일 인스턴스 보장.
+- @trama-chain/tiptap 의 external react/tiptap/fizzex — 호스트 단일 인스턴스 보장.
 - TramaInstance 캡슐화 — 한 페이지 N 에디터 동시 동작.
 
 ### 9.9 단일 진입 mutation
@@ -411,7 +411,7 @@ host-tiptap 이 DOM 기반 NodeView 를 쓰고 ReactNodeViewRenderer 를 피했�
 
 ### 10.6 fizzex 외부 의존
 
-ExpressionNode 가 fizzex 패키지에 묶여 있다 (`expression/fizzex-evaluator.ts`). fizzex 가 sibling file 참조라 워크스페이스 외부 사용자 입장에서는 *trama + fizzex 묶음* 을 받아야 한다. @trama-chain/tiptap 이 fizzex 를 manual chunk 로 분리했지만 번들 사이즈는 늘어남.
+ExpressionNode 가 fizzex 패키지에 묶여 있다 (`expression/fizzex-evaluator.ts`). @trama-chain/tiptap 은 fizzex 를 external 로 두어 번들에 인라인하지 않으므로, 호스트가 fizzex 를 peer 로 직접 제공해야 한다 — 외부 사용자 입장에서는 *trama + fizzex 묶음* 을 받는 셈이다. 번들 사이즈는 늘지 않지만 호스트에 의존이 하나 더 생긴다.
 
 ### 10.7 paused-only 편집 제약
 

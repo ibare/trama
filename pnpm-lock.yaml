@@ -95,8 +95,8 @@ importers:
         specifier: 19.2.0
         version: 19.2.0(@types/react@19.2.0)
       fizzex:
-        specifier: ^0.1.1
-        version: 0.1.1(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: ^0.6.0
+        version: 0.6.0(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       postcss-import:
         specifier: ^16.1.0
         version: 16.1.1(postcss@8.5.15)
@@ -281,8 +281,8 @@ importers:
         specifier: ^3.23.2
         version: 3.23.2
       fizzex:
-        specifier: ^0.1.1
-        version: 0.1.1(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
+        specifier: ^0.6.0
+        version: 0.6.0(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       happy-dom:
         specifier: ^20.9.0
         version: 20.9.0
@@ -1814,8 +1814,8 @@ packages:
   fflate@0.8.3:
     resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
 
-  fizzex@0.1.1:
-    resolution: {integrity: sha512-S430lQ99VgGvT2m3Qxpecjuhit68xGfoTz4e8vwuRU98EkfbeLk68oacDsXgU13WgpAGJfmU5RlfMteAu4y1nw==}
+  fizzex@0.6.0:
+    resolution: {integrity: sha512-PCQGG4uBA7PngHGa7TLqjA03cz59qYhQewe8ao/YvaNUgHTdm0WqhAlzBElQSC9QQ/ThmbWzKdixiT/Uh/No4w==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       '@tiptap/core': '>=2.0.0'
@@ -4037,7 +4037,7 @@ snapshots:
 
   fflate@0.8.3: {}
 
-  fizzex@0.1.1(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
+  fizzex@0.6.0(@tiptap/core@3.23.6(@tiptap/pm@3.23.6))(react-dom@19.2.0(react@19.2.0))(react@19.2.0):
     dependencies:
       '@jsep-plugin/object': 1.2.2(jsep@1.4.0)
       jsep: 1.4.0

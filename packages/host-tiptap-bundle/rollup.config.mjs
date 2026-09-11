@@ -4,8 +4,8 @@
  *
  * 정책:
  *  - 단일 ESM entry (tiptap.js) + 자동 chunk 추론.
- *  - external: @tiptap/core, @tiptap/pm, react, react-dom — 호스트 단일 인스턴스.
- *  - manualChunks: trama-core / projector-web / fizzex / runtime 으로 의미 분리.
+ *  - external: @tiptap/core, @tiptap/pm, react, react-dom, fizzex — 호스트 단일 인스턴스.
+ *  - manualChunks: trama-core / projector-web / runtime 으로 의미 분리.
  *    bundle visualizer로 사이즈 회귀 점검 가능.
  *  - CSS: projector-web의 styles.css는 `@import '@trama-chain/tokens/css'`를 포함한다.
  *    rollup-plugin-postcss + postcss-import로 펼친 뒤 `inject: true`로 번들 import
